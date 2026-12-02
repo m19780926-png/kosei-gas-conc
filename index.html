@@ -684,13 +684,38 @@ function renderChartSVG(grp, conc, pat) {
 
   var W = 360, L = 48, R = 352, plotW = R - L;
   function X(v) { return L + (v / xmax) * plotW; }
-  var top = (conc !== null && conc <= xmax) ? 22 : 8;
+  var top = 8;
   var rowH = 36, barH = 18;
   if (window.innerWidth <= 480) { rowH = 50; barH = 24; }
   var rowsH = ranges.length * rowH;
   var plans = planGroups(ranges, PATTERNS[pat || DEFAULT_PATTERN].threshold);
   var hasBand = false;
   for (var pb = 0; pb < plans.length; pb++) if (plans[pb].count >= 2) hasBand = true;
+  var chipRows = 0, chipInfo = {};
+  if (hasBand) {
+    var chipItems = [];
+    for (var ci = 0; ci < plans.length; ci++) {
+      if (plans[ci].count < 2) continue;
+      var clab = plans[ci].rec.toFixed(2);
+      var cw2 = clab.length * 6.6 + 12;
+      var ccx = Math.max(L + cw2 / 2, Math.min(R - cw2 / 2, X(plans[ci].rec)));
+      chipItems.push({ idx: ci, lab: clab, w: cw2, cx: ccx, rcx: X(plans[ci].rec), row: 0 });
+    }
+    chipItems.sort(function (a, b) { return a.cx - b.cx; });
+    var rowRight = [];
+    for (var cj = 0; cj < chipItems.length; cj++) {
+      var cit = chipItems[cj], placed = -1;
+      for (var rr = 0; rr < rowRight.length; rr++) {
+        if (cit.cx - cit.w / 2 >= rowRight[rr] + 3) { placed = rr; break; }
+      }
+      if (placed === -1) { placed = rowRight.length; rowRight.push(0); }
+      rowRight[placed] = cit.cx + cit.w / 2;
+      cit.row = placed;
+      chipInfo[cit.idx] = cit;
+    }
+    chipRows = rowRight.length;
+  }
+  top = 8 + ((conc !== null && conc <= xmax) ? 14 : 0) + (hasBand ? (6 + chipRows * 17) : 0);
   var axisY = top + rowsH + (hasBand ? 28 : 16);
   var H = axisY + 22;
 
@@ -722,8 +747,15 @@ function renderChartSVG(grp, conc, pat) {
     if (bx2 - bx1 > blab.length * 6 + 8) {
       s += '<text x="' + ((bx1 + bx2) / 2) + '" y="' + (top + rowsH + 13) + '" font-size="9.5" fill="' + bcol.main + '" text-anchor="middle">' + blab + '</text>';
     }
-    var rcx = X(pg.rec);
-    s += '<polygon points="' + (rcx - 4.5) + "," + top + " " + (rcx + 4.5) + "," + top + " " + rcx + "," + (top + 5.5) + '" fill="' + bcol.main + '"/>';
+    var chip = chipInfo[b2];
+    if (chip) {
+      var cz = (conc !== null && conc <= xmax) ? 14 : 0;
+      var cb = top - cz - 3 - chip.row * 17;
+      s += '<line x1="' + chip.rcx + '" y1="' + cb + '" x2="' + chip.rcx + '" y2="' + top + '" stroke="' + bcol.main + '" stroke-opacity=".55" stroke-width="1"/>';
+      if (chip.row === 0) s += '<polygon points="' + (chip.rcx - 4) + "," + cb + " " + (chip.rcx + 4) + "," + cb + " " + chip.rcx + "," + (cb + 5) + '" fill="' + bcol.main + '"/>';
+      s += '<rect x="' + (chip.cx - chip.w / 2) + '" y="' + (cb - 14) + '" width="' + chip.w + '" height="14" rx="4" fill="' + tCol("#0d1629", "#ffffff") + '" stroke="' + bcol.main + '" stroke-width="1.2"/>';
+      s += '<text x="' + chip.cx + '" y="' + (cb - 3.5) + '" font-size="10.5" font-weight="bold" fill="' + grpText(bcol) + '" text-anchor="middle">' + chip.lab + '</text>';
+    }
   }
   for (var i2 = 0; i2 < ranges.length; i2++) {
     var rg = ranges[i2];
