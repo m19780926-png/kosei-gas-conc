@@ -10,6 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>try{if(localStorage.getItem("kosei-theme")==="light")document.documentElement.setAttribute("data-theme","light");}catch(e){}</script>
 
 <style>
   * { box-sizing: border-box; }
@@ -120,11 +121,78 @@
   .fgroup + .fgroup { margin-top: 12px; border-top: 1px dashed #26375a; padding-top: 10px; }
   .fcap { font-size: 12px; color: #fca5a5; font-weight: bold; letter-spacing: .06em; margin-bottom: 6px; }
   .result .none { color: #93a5c4; font-size: 14px; }
+
+  /* ===== テーマ切替スイッチ ===== */
+  .head-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+  .theme-switch { display: flex; background: #16233c; border: 1px solid #2b3c5c; border-radius: 999px; padding: 3px; flex: none; margin-top: 4px; }
+  .theme-switch button { border: none; background: transparent; color: #93a5c4; font-size: 13px; font-weight: bold; padding: 6px 14px; border-radius: 999px; cursor: pointer; font-family: inherit; }
+  .theme-switch button.active { background: #e8eef7; color: #0f172a; }
+
+  /* ===== ライトテーマ ===== */
+  html[data-theme="light"] body { background: linear-gradient(180deg, #f8fafc 0%, #eef2f5 100%); color: #1e293b; }
+  html[data-theme="light"] h1 { background: linear-gradient(90deg, #0284c7, #0369a1 45%, #0f766e); -webkit-background-clip: text; background-clip: text; }
+  html[data-theme="light"] .sub { color: #475569; }
+  html[data-theme="light"] .warning-note { background: #fef2f2; border-color: #fca5a5; color: #b91c1c; }
+  html[data-theme="light"] .card { background: #ffffff; border-color: #cbd5e1; box-shadow: 0 4px 12px rgba(15,23,42,.08); }
+  html[data-theme="light"] .row-title { color: #075985; }
+  html[data-theme="light"] #rows .row-title { color: #b45309; text-shadow: none; }
+  html[data-theme="light"] .toggle-mark { color: #64748b; }
+  html[data-theme="light"] .row-summary { color: #334155; }
+  html[data-theme="light"] .del-btn, html[data-theme="light"] .factor-del { color: #dc2626; border-color: #fca5a5; }
+  html[data-theme="light"] .del-btn:active { background: rgba(220,38,38,.08); }
+  html[data-theme="light"] label { color: #64748b; }
+  html[data-theme="light"] select, html[data-theme="light"] input[type="number"], html[data-theme="light"] input[type="text"] { background: #ffffff; border-color: #94a3b8; color: #0f172a; }
+  html[data-theme="light"] #chipBar { background: rgba(248,250,252,.95); }
+  html[data-theme="light"] .chip { box-shadow: 0 3px 8px rgba(15,23,42,.18), inset 0 1px 0 rgba(255,255,255,.35); }
+  html[data-theme="light"] .result { background: #fffbeb; border-color: rgba(220,38,38,.45); box-shadow: none; }
+  html[data-theme="light"] .result .cap { color: #b91c1c; }
+  html[data-theme="light"] .val-low, html[data-theme="light"] .val-high { background: rgba(220,38,38,.05); border-color: rgba(220,38,38,.5); }
+  html[data-theme="light"] .result .val .k { color: #475569; }
+  html[data-theme="light"] .v-low, html[data-theme="light"] .v-high { color: #dc2626; text-shadow: none; }
+  html[data-theme="light"] .result .none { color: #64748b; }
+  html[data-theme="light"] .gas-block { border-color: #cbd5e1; background: #ffffff; }
+  html[data-theme="light"] .gas-head { color: #1e293b; }
+  html[data-theme="light"] .gas-head span { color: #b45309; }
+  html[data-theme="light"] .gas-block th, html[data-theme="light"] .gas-block td { border-color: #cbd5e1; }
+  html[data-theme="light"] .gas-block th { background: #e2e8f0; color: #1e293b; }
+  html[data-theme="light"] .gas-block td:first-child { color: #b45309; }
+  html[data-theme="light"] .gas-block td.gas-name { color: #b45309; }
+  html[data-theme="light"] .gas-block tr.gstart td { border-top-color: #eab308; }
+  html[data-theme="light"] .gas-block tr.geven td { background: rgba(2,132,199,.05); }
+  html[data-theme="light"] .gas-block td.num-low, html[data-theme="light"] .gas-block td.num-high { color: #dc2626; }
+  html[data-theme="light"] .gas-block td.num-conc { color: #a16207; }
+  html[data-theme="light"] .chart-block { border-top-color: #cbd5e1; }
+  html[data-theme="light"] .chart-title { color: #b45309; }
+  html[data-theme="light"] .chart-note { color: #64748b; }
+  html[data-theme="light"] .conc-row label { color: #1e293b; }
+  html[data-theme="light"] .conc-result { border-color: #eab308; background: rgba(234,179,8,.10); color: #1e293b; }
+  html[data-theme="light"] .conc-result .cf { color: #a16207; }
+  html[data-theme="light"] .conc-result .conc-after { color: #a16207; }
+  html[data-theme="light"] .conc-result.none { border-color: #fca5a5; background: rgba(220,38,38,.06); color: #b91c1c; }
+  html[data-theme="light"] .pattern-btn { background: #f1f5f9; color: #334155; border-color: #94a3b8; }
+  html[data-theme="light"] .pattern-btn.active { background: linear-gradient(180deg, #10b981, #0d946e); border-color: #10b981; color: #fff; }
+  html[data-theme="light"] .plan-box { border-color: #94a3b8; background: rgba(2,132,199,.04); }
+  html[data-theme="light"] .plan-head, html[data-theme="light"] .plan-line { color: #1e293b; }
+  html[data-theme="light"] .plan-line .rec { color: #a16207; }
+  html[data-theme="light"] #resetBtn { color: #475569; border-color: #94a3b8; }
+  html[data-theme="light"] .note { color: #64748b; border-top-color: #cbd5e1; }
+  html[data-theme="light"] .add-factor-btn { color: #0284c7; border-color: #94a3b8; }
+  html[data-theme="light"] .factor-hint { color: #64748b; }
+  html[data-theme="light"] .show-result { color: #475569; }
+  html[data-theme="light"] .fgroup + .fgroup { border-top-color: #cbd5e1; }
+  html[data-theme="light"] .fcap { color: #b91c1c; }
+  html[data-theme="light"] .theme-switch { background: #e2e8f0; border-color: #94a3b8; }
+  html[data-theme="light"] .theme-switch button { color: #64748b; }
+  html[data-theme="light"] .theme-switch button.active { background: #ffffff; color: #0f172a; box-shadow: 0 1px 3px rgba(15,23,42,.25); }
+
 </style>
 </head>
 <body>
 
+<div class="head-row">
 <h1>校正ガス濃度 計算ツール</h1>
+<div class="theme-switch" role="group" aria-label="テーマ切替"><button type="button" id="themeLightBtn">ライト</button><button type="button" id="themeDarkBtn" class="active">ダーク</button></div>
+</div>
 <div class="sub">
   ガス名、1st、換算係数を入力してください。<br>
   （換算係数が無い時は未入力）
@@ -506,6 +574,11 @@ var GROUP_COLORS = [
   { main: "#94a3b8", dark: "#1e293b", light: "#cbd5e1" }
 ];
 
+function isLightTheme() { return document.documentElement.getAttribute("data-theme") === "light"; }
+function tCol(dark, light) { return isLightTheme() ? light : dark; }
+function grpBg(col) { return isLightTheme() ? col.light : col.dark; }
+function grpText(col) { return isLightTheme() ? col.dark : col.light; }
+
 function groupStats(idxs, ranges) {
   var wmin = -Infinity, wmax = Infinity;
   for (var k = 0; k < idxs.length; k++) {
@@ -626,14 +699,14 @@ function renderChartSVG(grp, conc, pat) {
   var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;display:block;" font-family="ui-monospace,Menlo,Consolas,monospace">';
   for (var t = 0; t <= 4; t++) {
     var tv = xmax * t / 4, tx = X(tv);
-    s += '<line x1="' + tx + '" y1="' + top + '" x2="' + tx + '" y2="' + (top + rowsH) + '" stroke="#263759" stroke-width="1"/>';
-    s += '<text x="' + tx + '" y="' + axisY + '" font-size="10" fill="#c8d5eb" text-anchor="middle">' + fmtF(tv) + '</text>';
+    s += '<line x1="' + tx + '" y1="' + top + '" x2="' + tx + '" y2="' + (top + rowsH) + '" stroke="' + tCol("#263759", "#cbd5e1") + '" stroke-width="1"/>';
+    s += '<text x="' + tx + '" y="' + axisY + '" font-size="10" fill="' + tCol("#c8d5eb", "#475569") + '" text-anchor="middle">' + fmtF(tv) + '</text>';
   }
   if (conc !== null && conc <= xmax) {
     var cx = X(conc);
     s += '<line x1="' + cx + '" y1="' + top + '" x2="' + cx + '" y2="' + (top + rowsH) + '" stroke="#facc15" stroke-width="2" stroke-dasharray="5 4"/>';
     var lx = Math.max(L + 14, Math.min(R - 14, cx));
-    s += '<text x="' + lx + '" y="' + (top - 8) + '" font-size="10.5" font-weight="bold" fill="#fde047" text-anchor="middle">' + fmtF(conc) + '</text>';
+    s += '<text x="' + lx + '" y="' + (top - 8) + '" font-size="10.5" font-weight="bold" fill="' + tCol("#fde047", "#a16207") + '" text-anchor="middle">' + fmtF(conc) + '</text>';
   }
   var groupOf = {};
   for (var gm = 0; gm < plans.length; gm++) {
@@ -657,23 +730,23 @@ function renderChartSVG(grp, conc, pat) {
     var cy = top + rowH * (i2 + 0.5);
     var hit = isHit(rg);
     var col = GROUP_COLORS[(groupOf[i2] || 0) % GROUP_COLORS.length];
-    s += '<text x="' + (L - 6) + '" y="' + (cy + 4) + '" font-size="11" font-weight="bold" fill="' + (hit ? "#fde047" : col.light) + '" text-anchor="end">' + fmtF(rg.f) + '</text>';
+    s += '<text x="' + (L - 6) + '" y="' + (cy + 4) + '" font-size="11" font-weight="bold" fill="' + (hit ? tCol("#fde047", "#a16207") : grpText(col)) + '" text-anchor="end">' + fmtF(rg.f) + '</text>';
     var x1 = X(rg.low), x2 = X(rg.high);
     if (hit) {
       s += '<rect x="' + (x1 - 3.5) + '" y="' + (cy - barH / 2 - 3.5) + '" width="' + (x2 - x1 + 7) + '" height="' + (barH + 7) + '" rx="9" fill="none" stroke="#facc15" stroke-width="2.5"/>';
     }
-    s += '<rect x="' + x1 + '" y="' + (cy - barH / 2) + '" width="' + Math.max(x2 - x1, 2) + '" height="' + barH + '" rx="7" fill="' + col.dark + '" stroke="' + col.main + '" stroke-width="1.5"/>';
+    s += '<rect x="' + x1 + '" y="' + (cy - barH / 2) + '" width="' + Math.max(x2 - x1, 2) + '" height="' + barH + '" rx="7" fill="' + grpBg(col) + '" stroke="' + col.main + '" stroke-width="1.5"/>';
     s += '<circle cx="' + x1 + '" cy="' + cy + '" r="3" fill="' + col.main + '"/>';
     s += '<circle cx="' + x2 + '" cy="' + cy + '" r="3" fill="' + col.main + '"/>';
     if (x1 - L < 40) {
-      s += '<text x="' + x1 + '" y="' + (cy - barH / 2 - 4) + '" font-size="10.5" fill="' + col.light + '" text-anchor="start">' + fmtLow(rg.low) + '</text>';
+      s += '<text x="' + x1 + '" y="' + (cy - barH / 2 - 4) + '" font-size="10.5" fill="' + grpText(col) + '" text-anchor="start">' + fmtLow(rg.low) + '</text>';
     } else {
-      s += '<text x="' + (x1 - 5) + '" y="' + (cy + 4) + '" font-size="10.5" fill="' + col.light + '" text-anchor="end">' + fmtLow(rg.low) + '</text>';
+      s += '<text x="' + (x1 - 5) + '" y="' + (cy + 4) + '" font-size="10.5" fill="' + grpText(col) + '" text-anchor="end">' + fmtLow(rg.low) + '</text>';
     }
-    s += '<text x="' + (x2 + 5) + '" y="' + (cy + 4) + '" font-size="10.5" fill="' + col.light + '" text-anchor="start">' + fmt(rg.high) + '</text>';
+    s += '<text x="' + (x2 + 5) + '" y="' + (cy + 4) + '" font-size="10.5" fill="' + grpText(col) + '" text-anchor="start">' + fmt(rg.high) + '</text>';
   }
-  s += '<text transform="translate(13,' + (top + rowsH / 2) + ') rotate(-90)" font-size="11" fill="#c8d5eb" text-anchor="middle">換算係数</text>';
-  s += '<text x="' + ((L + R) / 2) + '" y="' + (axisY + 18) + '" font-size="11" fill="#c8d5eb" text-anchor="middle">校正ガス濃度</text>';
+  s += '<text transform="translate(13,' + (top + rowsH / 2) + ') rotate(-90)" font-size="11" fill="' + tCol("#c8d5eb", "#475569") + '" text-anchor="middle">換算係数</text>';
+  s += '<text x="' + ((L + R) / 2) + '" y="' + (axisY + 18) + '" font-size="11" fill="' + tCol("#c8d5eb", "#475569") + '" text-anchor="middle">校正ガス濃度</text>';
   s += "</svg>";
   return s;
 }
@@ -687,7 +760,7 @@ function planBoxHtml(plans, pat) {
     var flist = "";
     for (var fi = 0; fi < pg2.factors.length; fi++) flist += (fi ? "、" : "") + fmtF(pg2.factors[fi]);
     var pcol = GROUP_COLORS[pi % GROUP_COLORS.length];
-    planHtml += '<div class="plan-line"><span style="color:' + pcol.light + '">' + mark + ' 校正ガス濃度 <b>' + pg2.rec.toFixed(2) + "</b></span> → 係数 " + flist + '<span style="white-space:nowrap">（合計' + pg2.count + "点）</span></div>";
+    planHtml += '<div class="plan-line"><span style="color:' + grpText(pcol) + '">' + mark + ' 校正ガス濃度 <b>' + pg2.rec.toFixed(2) + "</b></span> → 係数 " + flist + '<span style="white-space:nowrap">（合計' + pg2.count + "点）</span></div>";
   }
   planHtml += "</div>";
   return planHtml;
@@ -721,10 +794,10 @@ function recolorGasList(gasBlock, grp, pat) {
     var e = cmap[fmtF(parseFloat(f))];
     if (!e) continue;
     var tds = tr.querySelectorAll("td");
-    for (var d = 0; d < tds.length; d++) tds[d].style.background = e.col.dark;
+    for (var d = 0; d < tds.length; d++) tds[d].style.background = grpBg(e.col);
     var gTd = tr.querySelector("td.grp-cell");
     if (gTd) {
-      gTd.innerHTML = '<span style="color:' + e.col.light + '">' + e.mark + "</span>";
+      gTd.innerHTML = '<span style="color:' + grpText(e.col) + '">' + e.mark + "</span>";
     }
     var cTd = tr.querySelector("td.conc-cell");
     if (cTd) {
@@ -844,7 +917,7 @@ document.getElementById("exportBtn").addEventListener("click", function () {
   var oldBlocks = document.querySelectorAll(".gas-block");
   for (var ob = 0; ob < oldBlocks.length; ob++) oldBlocks[ob].remove();
   if (lastExport.length === 0) {
-    body.innerHTML = '<p style="font-size:14px;color:#93a5c4;">1stが入力されている行がありません。</p>';
+    body.innerHTML = '<p style="font-size:14px;color:' + tCol("#93a5c4", "#64748b") + ';">1stが入力されている行がありません。</p>';
   } else {
     var gases = [], byGas = {};
     for (var i = 0; i < lastExport.length; i++) {
@@ -874,13 +947,13 @@ document.getElementById("exportBtn").addEventListener("click", function () {
       for (var k = 0; k < rows.length; k++) {
         var r = rows[k];
         var ge = (r.factor === "なし") ? null : cmap[r.first + "|" + fmtF(parseFloat(r.factor))];
-        var bgStyle = ge ? ' style="background:' + ge.col.dark + '"' : "";
+        var bgStyle = ge ? ' style="background:' + grpBg(ge.col) + '"' : "";
         var grpCell = ge
-          ? '<td class="grp-cell"' + bgStyle + '><span style="color:' + ge.col.light + '">' + ge.mark + "</span></td>"
-          : '<td class="grp-cell">' + (r.factor === "なし" ? '<span style="color:#93a5c4">－</span>' : "") + "</td>";
+          ? '<td class="grp-cell"' + bgStyle + '><span style="color:' + grpText(ge.col) + '">' + ge.mark + "</span></td>"
+          : '<td class="grp-cell">' + (r.factor === "なし" ? '<span style="color:' + tCol("#93a5c4", "#64748b") + '">－</span>' : "") + "</td>";
         var concCell = ge
           ? '<td class="num-conc conc-cell"' + bgStyle + ">" + ge.rec.toFixed(2) + "</td>"
-          : '<td class="conc-cell">' + (r.factor === "なし" ? '<span style="color:#93a5c4">－</span>' : "") + "</td>";
+          : '<td class="conc-cell">' + (r.factor === "なし" ? '<span style="color:' + tCol("#93a5c4", "#64748b") + '">－</span>' : "") + "</td>";
         html += '<tr data-first="' + r.first + '" data-factor="' + r.factor + '">' + grpCell + '<td class="gas-name"' + bgStyle + ">" + r.name + "</td><td" + bgStyle + ">" + r.first + "</td><td" + bgStyle + ">" + r.factor + '</td><td class="num-low"' + bgStyle + ">" + r.low + '</td><td class="num-high"' + bgStyle + ">" + r.high + "</td>" + concCell + "</tr>";
       }
       html += "</table></div>";
@@ -1011,22 +1084,22 @@ function saveGasTableImage(gd) {
   canvas.height = H * scale;
   var ctx = canvas.getContext("2d");
   ctx.scale(scale, scale);
-  ctx.fillStyle = "#0a1120";
+  ctx.fillStyle = tCol("#0a1120", "#ffffff");
   ctx.fillRect(0, 0, W, H);
   ctx.textBaseline = "middle";
   ctx.font = "bold 20px sans-serif";
   ctx.textAlign = "left";
-  ctx.fillStyle = "#e8eef7";
+  ctx.fillStyle = tCol("#e8eef7", "#1e293b");
   ctx.fillText("校正ガス濃度一覧 ", pad, pad + titleH / 2);
   var tw = ctx.measureText("校正ガス濃度一覧 ").width;
-  ctx.fillStyle = "#facc15";
+  ctx.fillStyle = tCol("#facc15", "#b45309");
   ctx.fillText(gd.name, pad + tw, pad + titleH / 2);
   var y = pad + titleH;
-  ctx.fillStyle = "#122544";
+  ctx.fillStyle = tCol("#122544", "#e2e8f0");
   ctx.fillRect(pad, y, tableW, headH);
   var heads = ["No", "ガス名", "1st", "係数", "1st×1.12〜", "〜1st×1.6", "校正ガス濃度"];
   ctx.font = "bold 14px sans-serif";
-  ctx.fillStyle = "#bfe0ff";
+  ctx.fillStyle = tCol("#bfe0ff", "#1e293b");
   for (var h = 0; h < heads.length; h++) {
     var hx = colX[h], hw = colX[h + 1] - colX[h];
     if (h === 0 || h === 2) { ctx.textAlign = "center"; ctx.fillText(heads[h], hx + hw / 2, y + headH / 2); }
@@ -1037,32 +1110,32 @@ function saveGasTableImage(gd) {
   for (var i = 0; i < gd.rows.length; i++) {
     var r = gd.rows[i];
     var ge = groupEntryFor(gmap, r);
-    ctx.fillStyle = ge ? ge.col.dark : "#101a30";
+    ctx.fillStyle = ge ? grpBg(ge.col) : tCol("#101a30", "#f1f5f9");
     ctx.fillRect(pad, y, tableW, rowH);
     var cy = y + rowH / 2;
     ctx.textAlign = "center";
     ctx.font = "bold 17px sans-serif";
-    if (ge) { ctx.fillStyle = ge.col.light; ctx.fillText(ge.mark, colX[0] + (colX[1] - colX[0]) / 2, cy); }
-    else if (r.factor === "なし") { ctx.fillStyle = "#93a5c4"; ctx.fillText("－", colX[0] + (colX[1] - colX[0]) / 2, cy); }
+    if (ge) { ctx.fillStyle = grpText(ge.col); ctx.fillText(ge.mark, colX[0] + (colX[1] - colX[0]) / 2, cy); }
+    else if (r.factor === "なし") { ctx.fillStyle = tCol("#93a5c4", "#64748b"); ctx.fillText("－", colX[0] + (colX[1] - colX[0]) / 2, cy); }
     ctx.textAlign = "left";
     ctx.font = "bold 15px sans-serif";
-    ctx.fillStyle = "#facc15";
+    ctx.fillStyle = tCol("#facc15", "#b45309");
     ctx.fillText(r.name, colX[1] + 10, cy);
     ctx.textAlign = "center";
     ctx.font = "15px monospace";
-    ctx.fillStyle = "#e8eef7";
+    ctx.fillStyle = tCol("#e8eef7", "#1e293b");
     ctx.fillText(String(r.first), colX[2] + (colX[3] - colX[2]) / 2, cy);
     ctx.textAlign = "right";
     ctx.fillText(String(r.factor), colX[4] - 10, cy);
     ctx.font = "bold 15px monospace";
-    ctx.fillStyle = "#f87171";
+    ctx.fillStyle = tCol("#f87171", "#dc2626");
     ctx.fillText(String(r.low), colX[5] - 10, cy);
     ctx.fillText(String(r.high), colX[6] - 10, cy);
-    ctx.fillStyle = ge ? "#fde047" : "#93a5c4";
+    ctx.fillStyle = ge ? tCol("#fde047", "#a16207") : tCol("#93a5c4", "#64748b");
     ctx.fillText(ge ? ge.rec.toFixed(2) : (r.factor === "なし" ? "－" : ""), colX[7] - 10, cy);
     y += rowH;
   }
-  ctx.strokeStyle = "#26375a";
+  ctx.strokeStyle = tCol("#26375a", "#cbd5e1");
   ctx.lineWidth = 1;
   ctx.strokeRect(pad, pad + titleH, tableW, tableH);
   ctx.beginPath();
@@ -1103,25 +1176,25 @@ function saveGasGraph(blockEl, gasName) {
   canvas.width = W;
   canvas.height = Math.ceil(totalH);
   var ctx = canvas.getContext("2d");
-  ctx.fillStyle = "#0a1120";
+  ctx.fillStyle = tCol("#0a1120", "#ffffff");
   ctx.fillRect(0, 0, W, canvas.height);
   var y = pad;
   var pending = items.length;
   items.forEach(function (it) {
     var yy = y;
     if (ctx.roundRect) {
-      ctx.fillStyle = "#111c30";
+      ctx.fillStyle = tCol("#111c30", "#f1f5f9");
       ctx.beginPath();
       ctx.roundRect(8, yy - 14, W - 16, it.h + 24, 14);
       ctx.fill();
     }
-    ctx.fillStyle = "#facc15";
+    ctx.fillStyle = tCol("#facc15", "#b45309");
     ctx.font = "bold 21px sans-serif";
     ctx.textBaseline = "top";
     ctx.fillText(it.title, pad, yy);
     yy += 34;
     if (it.resText) {
-      ctx.fillStyle = "#fde047";
+      ctx.fillStyle = tCol("#fde047", "#a16207");
       ctx.font = "bold 17px sans-serif";
       ctx.fillText(it.resText, pad, yy);
       yy += 30;
@@ -1129,13 +1202,13 @@ function saveGasGraph(blockEl, gasName) {
     yy += 8;
     if (it.planHead) {
       var py = yy + it.svgH + 10;
-      ctx.fillStyle = "#34d399";
+      ctx.fillStyle = tCol("#34d399", "#047857");
       ctx.font = "bold 17px sans-serif";
       ctx.fillText(it.planHead, pad, py);
       py += 30;
       ctx.font = "15px sans-serif";
       for (var li = 0; li < it.planLines.length; li++) {
-        ctx.fillStyle = GROUP_COLORS[li % GROUP_COLORS.length].light;
+        ctx.fillStyle = grpText(GROUP_COLORS[li % GROUP_COLORS.length]);
         var fs = 15;
         ctx.font = fs + "px sans-serif";
         while (ctx.measureText(it.planLines[li]).width > W - pad * 2 && fs > 10) { fs--; ctx.font = fs + "px sans-serif"; }
@@ -1213,6 +1286,50 @@ window.countUsage = function () {
     return fs.setDoc(fs.doc(db, "usage_kosei", key), { count: fs.increment(1) }, { merge: true });
   }).catch(() => {});
 };
+</script>
+
+
+<script>
+(function () {
+  function cur() { return document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark"; }
+  function syncBtns(t) {
+    var lb = document.getElementById("themeLightBtn"), db = document.getElementById("themeDarkBtn");
+    if (lb) lb.classList.toggle("active", t === "light");
+    if (db) db.classList.toggle("active", t !== "light");
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", t === "light" ? "#f3f5f7" : "#0a1120");
+  }
+  function refreshExportColors() {
+    var blocks = document.querySelectorAll(".chart-block");
+    for (var i = 0; i < blocks.length; i++) {
+      var block = blocks[i];
+      var gidx = Number(block.getAttribute("data-gidx"));
+      var grp = chartGroups[gidx];
+      if (!grp) continue;
+      var pat = chartPattern[gidx] || DEFAULT_PATTERN;
+      var inp = block.querySelector(".conc-input");
+      var raw = inp ? inp.value.trim() : "";
+      var v = parseFloat(raw);
+      var conc = (raw !== "" && !isNaN(v)) ? v : null;
+      var sw = block.querySelector(".svg-wrap");
+      if (sw) sw.innerHTML = renderChartSVG(grp, conc, pat);
+      var pw = block.querySelector(".plan-wrap");
+      if (pw) pw.innerHTML = planBoxHtml(planGroups(grp.ranges, PATTERNS[pat].threshold), pat);
+      recolorGasList(block.closest(".gas-block"), grp, pat);
+    }
+  }
+  function apply(t) {
+    if (t === "light") document.documentElement.setAttribute("data-theme", "light");
+    else document.documentElement.removeAttribute("data-theme");
+    try { localStorage.setItem("kosei-theme", t); } catch (e) {}
+    syncBtns(t);
+    try { refreshExportColors(); } catch (e) {}
+  }
+  var lb = document.getElementById("themeLightBtn"), db = document.getElementById("themeDarkBtn");
+  if (lb) lb.addEventListener("click", function () { apply("light"); });
+  if (db) db.addEventListener("click", function () { apply("dark"); });
+  syncBtns(cur());
+})();
 </script>
 
 </body>
