@@ -1068,6 +1068,7 @@ function groupEntryFor(gmap, r) {
 // 一覧表を色付きのままPNG画像で保存する（画面の色分けを再現して描画）。
 function saveGasTableImage(gd) {
   if (!gd || !gd.rows.length) return;
+  if (window.countUsageImage) window.countUsageImage();
   var gmap = gasGroupMap(gd);
   var W = 720, pad = 24;
   var tableW = W - pad * 2;
@@ -1152,6 +1153,7 @@ function saveGasTableImage(gd) {
 function saveGasGraph(blockEl, gasName) {
   var blocks = blockEl ? blockEl.querySelectorAll(".chart-block") : [];
   if (!blocks.length) { alert("グラフがありません"); return; }
+  if (window.countUsageImage) window.countUsageImage();
   var W = 760, pad = 28, gap = 30;
   var items = [];
   var totalH = pad;
@@ -1284,6 +1286,15 @@ window.countUsage = function () {
     const pad = (n) => (n < 10 ? "0" : "") + n;
     const key = now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate());
     return fs.setDoc(fs.doc(db, "usage_kosei", key), { count: fs.increment(1) }, { merge: true });
+  }).catch(() => {});
+};
+window.countUsageImage = function () {
+  getDb().then(({ db, fs }) => {
+    const now = new Date();
+    const pad = (n) => (n < 10 ? "0" : "") + n;
+    const theme = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+    const key = now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate()) + "_" + theme;
+    return fs.setDoc(fs.doc(db, "usage_kosei_image", key), { count: fs.increment(1) }, { merge: true });
   }).catch(() => {});
 };
 </script>
