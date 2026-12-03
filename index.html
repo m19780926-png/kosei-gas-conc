@@ -223,6 +223,9 @@
 
 <script>
 var GASES = ["B2H6", "BF3", "CLF3", "DIPAS", "DMA", "F2", "HBR", "HF", "O3", "Si2H6", "WF6"];
+// ガスごとの測定刻み（最小デジット）。校正ガス濃度はこの刻みで測れる値にする。未登録のガスは刻みなし。
+var GAS_STEPS = { DMA: 0.5 };
+function gasStep(name) { return GAS_STEPS[name] || 0; }
 
 function trunc2(n) {
   return Math.floor(n * 100 + 1e-9) / 100;
@@ -579,17 +582,35 @@ function tCol(dark, light) { return isLightTheme() ? light : dark; }
 function grpBg(col) { return isLightTheme() ? col.light : col.dark; }
 function grpText(col) { return isLightTheme() ? col.dark : col.light; }
 
-function groupStats(idxs, ranges) {
+function groupStats(idxs, ranges, step) {
   var wmin = -Infinity, wmax = Infinity;
   for (var k = 0; k < idxs.length; k++) {
     var cr = ranges[idxs[k]];
     if (cr.low > wmin) wmin = cr.low;
     if (cr.high < wmax) wmax = cr.high;
   }
-  var rec = trunc2(wmax - (wmax - wmin) * 0.1);
-  var recMin = ceil2(wmin), recMax = trunc2(wmax);
-  if (rec < recMin) rec = recMin;
-  if (rec > recMax) rec = recMax;
+  var rec;
+  if (step) {
+    // 刻みあり：共通範囲の中にある最大の刻み値を濃度にする（1st×1.6は超えない）。
+    // 共通範囲に刻み値が無い組は rec = null（組分け側で分割する）。単独の場合は従来計算にフォールバック。
+    var kk = Math.floor(wmax / step + 1e-9);
+    var sv = Math.round(kk * step * 1e9) / 1e9;
+    if (sv >= wmin - 1e-9) {
+      rec = sv;
+    } else if (idxs.length === 1) {
+      rec = trunc2(wmax - (wmax - wmin) * 0.1);
+      var recMin1 = ceil2(wmin), recMax1 = trunc2(wmax);
+      if (rec < recMin1) rec = recMin1;
+      if (rec > recMax1) rec = recMax1;
+    } else {
+      rec = null;
+    }
+  } else {
+    rec = trunc2(wmax - (wmax - wmin) * 0.1);
+    var recMin = ceil2(wmin), recMax = trunc2(wmax);
+    if (rec < recMin) rec = recMin;
+    if (rec > recMax) rec = recMax;
+  }
   var fs = [];
   for (var m = 0; m < idxs.length; m++) {
     var fv = ranges[idxs[m]].f;
@@ -609,27 +630,36 @@ function groupMinPos(g, ranges) {
   return minPos;
 }
 
-function splitGroup(g, ranges, threshold, out) {
+function splitGroup(g, ranges, threshold, out, step) {
+  if (step && g.rec === null) {
+    // 共通範囲に刻み値が無い組は、まず1つずつに割ってから通常の判定にかける
+    if (g.idxs.length < 2) { out.push(g); return; }
+    var srt0 = g.idxs.slice().sort(function (a, b) { return ranges[a].f - ranges[b].f; });
+    splitGroup(groupStats(srt0.slice(0, 1), ranges, step), ranges, threshold, out, step);
+    splitGroup(groupStats(srt0.slice(1), ranges, step), ranges, threshold, out, step);
+    return;
+  }
   var minPos = groupMinPos(g, ranges);
   if (g.idxs.length < 2 || minPos >= threshold) { out.push(g); return; }
   var sorted = g.idxs.slice().sort(function (a, b) { return ranges[a].f - ranges[b].f; });
   var best = null;
   for (var s = 1; s < sorted.length; s++) {
-    var g1 = groupStats(sorted.slice(0, s), ranges);
-    var g2 = groupStats(sorted.slice(s), ranges);
+    var g1 = groupStats(sorted.slice(0, s), ranges, step);
+    var g2 = groupStats(sorted.slice(s), ranges, step);
     if (g1.wmin > g1.wmax || g2.wmin > g2.wmax) continue;
+    if (step && (g1.rec === null || g2.rec === null)) continue;
     var worst = Math.min(groupMinPos(g1, ranges), groupMinPos(g2, ranges));
     if (!best || worst > best.worst) best = { worst: worst, g1: g1, g2: g2 };
   }
   if (best && best.worst > minPos) {
-    splitGroup(best.g1, ranges, threshold, out);
-    splitGroup(best.g2, ranges, threshold, out);
+    splitGroup(best.g1, ranges, threshold, out, step);
+    splitGroup(best.g2, ranges, threshold, out, step);
   } else {
     out.push(g);
   }
 }
 
-function planGroups(ranges, threshold) {
+function planGroups(ranges, threshold, step) {
   if (threshold === undefined) threshold = 0.20;
   var rest = [];
   for (var i0 = 0; i0 < ranges.length; i0++) rest.push(i0);
@@ -643,20 +673,20 @@ function planGroups(ranges, threshold) {
       var r = ranges[rest[j]];
       if (r.low <= p && p <= r.high) covered.push(rest[j]); else next.push(rest[j]);
     }
-    var gs = groupStats(covered, ranges);
-    if (covered.length > 1 && ceil2(gs.wmin) > trunc2(gs.wmax)) {
-      // 小数第2位で共通の濃度が存在しない場合は、アンカーを単独グループにする
-      groups.push(groupStats([anchor], ranges));
+    var gs = groupStats(covered, ranges, step);
+    if (covered.length > 1 && (step ? gs.rec === null : ceil2(gs.wmin) > trunc2(gs.wmax))) {
+      // 共通の濃度が存在しない場合は、アンカーを単独グループにする
+      groups.push(groupStats([anchor], ranges, step));
       var rest2 = [];
       for (var ri = 0; ri < covered.length; ri++) if (covered[ri] !== anchor) rest2.push(covered[ri]);
-      if (rest2.length) groups.push(groupStats(rest2, ranges));
+      if (rest2.length) groups.push(groupStats(rest2, ranges, step));
     } else {
       groups.push(gs);
     }
     rest = next;
   }
   var out = [];
-  for (var q = 0; q < groups.length; q++) splitGroup(groups[q], ranges, threshold, out);
+  for (var q = 0; q < groups.length; q++) splitGroup(groups[q], ranges, threshold, out, step);
   out.sort(function (a, b) { return a.rec - b.rec; });
   return out;
 }
@@ -688,7 +718,7 @@ function renderChartSVG(grp, conc, pat) {
   var rowH = 36, barH = 18;
   if (window.innerWidth <= 480) { rowH = 50; barH = 24; }
   var rowsH = ranges.length * rowH;
-  var plans = planGroups(ranges, PATTERNS[pat || DEFAULT_PATTERN].threshold);
+  var plans = planGroups(ranges, PATTERNS[pat || DEFAULT_PATTERN].threshold, gasStep(grp.name));
   var hasBand = false;
   for (var pb = 0; pb < plans.length; pb++) if (plans[pb].count >= 2) hasBand = true;
   var chipRows = 0, chipInfo = {};
@@ -802,7 +832,7 @@ var PLAN_MARKS = ["①", "②", "③", "④", "⑤", "⑥", "⑦", "⑧", "⑨",
 // グラフ・まとめと同じ planGroups の分け方で、換算係数→まとめ番号・色を返す。
 // キーは fmtF(換算係数)。まとめ番号・色はグラフの帯・横棒・まとめ行と同一。
 function groupColorFor(grp, pat) {
-  var plans = planGroups(grp.ranges, PATTERNS[pat || DEFAULT_PATTERN].threshold);
+  var plans = planGroups(grp.ranges, PATTERNS[pat || DEFAULT_PATTERN].threshold, gasStep(grp.name));
   var map = {};
   for (var pi = 0; pi < plans.length; pi++) {
     for (var xi = 0; xi < plans[pi].idxs.length; xi++) {
@@ -844,11 +874,11 @@ function chartBlock(grp, idx) {
   var patHtml = '<div class="pattern-row">';
   for (var pk = 0; pk < PATTERN_ORDER.length; pk++) {
     var key = PATTERN_ORDER[pk];
-    var cnt = planGroups(grp.ranges, PATTERNS[key].threshold).length;
+    var cnt = planGroups(grp.ranges, PATTERNS[key].threshold, gasStep(grp.name)).length;
     patHtml += '<button type="button" class="pattern-btn' + (key === DEFAULT_PATTERN ? " active" : "") + '" data-pat="' + key + '">' + PATTERNS[key].label + '（' + cnt + 'つ）</button>';
   }
   patHtml += "</div>";
-  var plansDef = planGroups(grp.ranges, PATTERNS[DEFAULT_PATTERN].threshold);
+  var plansDef = planGroups(grp.ranges, PATTERNS[DEFAULT_PATTERN].threshold, gasStep(grp.name));
   return '<div class="chart-block" data-gidx="' + idx + '">' +
     '<div class="chart-title">' + grp.name + " ・ 1st = " + grp.first + '</div>' +
     '<div class="chart-note">横棒：その係数で使える濃度範囲<br>帯：まとめて校正できる共通範囲（まとめと同色）</div>' +
@@ -874,7 +904,7 @@ function bindPatternBtns() {
       var v = parseFloat(raw);
       var conc = (raw !== "" && !isNaN(v)) ? v : null;
       block.querySelector(".svg-wrap").innerHTML = renderChartSVG(grp, conc, pat);
-      block.querySelector(".plan-wrap").innerHTML = planBoxHtml(planGroups(grp.ranges, PATTERNS[pat].threshold), pat);
+      block.querySelector(".plan-wrap").innerHTML = planBoxHtml(planGroups(grp.ranges, PATTERNS[pat].threshold, gasStep(grp.name)), pat);
       recolorGasList(block.closest(".gas-block"), grp, pat);
     });
   }
@@ -1357,7 +1387,7 @@ window.countUsageImage = function () {
       var sw = block.querySelector(".svg-wrap");
       if (sw) sw.innerHTML = renderChartSVG(grp, conc, pat);
       var pw = block.querySelector(".plan-wrap");
-      if (pw) pw.innerHTML = planBoxHtml(planGroups(grp.ranges, PATTERNS[pat].threshold), pat);
+      if (pw) pw.innerHTML = planBoxHtml(planGroups(grp.ranges, PATTERNS[pat].threshold, gasStep(grp.name)), pat);
       recolorGasList(block.closest(".gas-block"), grp, pat);
     }
   }
