@@ -517,13 +517,21 @@ function collectResults() {
         sk = fv;
         fDisp = f;
       }
+      var lowDisp = fmtLow(low), highDisp = fmt(high);
+      var stp = gasStep(name);
+      if (stp && f !== null) {
+        // 刻みありのガスは、表示範囲も刻みに合わせる（下限は切り上げ・上限は切り下げ。範囲内に刻み値が無い行は従来表示）
+        var sl = Math.round(Math.ceil(low / stp - 1e-9) * stp * 1e9) / 1e9;
+        var sh = Math.round(Math.floor(high / stp + 1e-9) * stp * 1e9) / 1e9;
+        if (sl <= sh) { lowDisp = sl.toFixed(2); highDisp = sh.toFixed(2); }
+      }
       list.push({
         name: name,
         first: first,
         factor: fDisp,
         sk: sk,
-        low: fmtLow(low),
-        high: fmt(high),
+        low: lowDisp,
+        high: highDisp,
         lowRaw: low,
         highRaw: high,
         card: card
