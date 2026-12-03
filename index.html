@@ -105,10 +105,10 @@
   .gas-csv:active, .gas-copy:active, .gas-graph:active, .gas-table-img:active { background: linear-gradient(180deg, #0d946e, #0b7a5c); transform: translateY(2px); box-shadow: 0 1px 3px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.2); }
   .gas-block { border: 1.5px solid #22385c; border-radius: 14px; padding: 14px; margin-bottom: 18px; background: rgba(255,255,255,.02); scroll-margin-top: 84px; }
   .gas-block:last-child { margin-bottom: 0; }
-  .gas-head { font-size: 17px; font-weight: bold; color: #dbe7f7; margin-bottom: 10px; }
+  .gas-head { font-size: 17px; font-weight: bold; color: #dbe7f7; margin-bottom: 10px; display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 8px; }
   .gas-head span { color: #facc15; }
   .range-note { font-size: 12.5px; font-weight: bold; color: #f87171; }
-  .gas-head .range-note { margin-left: 10px; }
+  .gas-head .range-note { margin-left: auto; color: #f87171; }
   .chart-head-flex { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
   .chart-range-note { margin-top: 3px; text-align: right; }
   #resetBtn { width: 100%; padding: 12px; font-size: 14px; background: transparent; color: #aebdd6; border: 1px solid #3b4c6b; border-radius: 12px; cursor: pointer; margin-top: 10px; }
@@ -158,6 +158,7 @@
   html[data-theme="light"] .gas-head { color: #1e293b; }
   html[data-theme="light"] .gas-head span { color: #b45309; }
   html[data-theme="light"] .range-note { color: #dc2626; }
+  html[data-theme="light"] .gas-head .range-note { color: #dc2626; }
   html[data-theme="light"] .gas-block th, html[data-theme="light"] .gas-block td { border-color: #cbd5e1; }
   html[data-theme="light"] .gas-block th { background: #e2e8f0; color: #1e293b; }
   html[data-theme="light"] .gas-block td:first-child { color: #b45309; }
