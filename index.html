@@ -107,7 +107,7 @@
   .gas-block:last-child { margin-bottom: 0; }
   .gas-head { font-size: 17px; font-weight: bold; color: #dbe7f7; margin-bottom: 10px; }
   .gas-head span { color: #facc15; }
-  .range-note { font-size: 12.5px; font-weight: normal; color: #93a5c4; }
+  .range-note { font-size: 12.5px; font-weight: bold; color: #f87171; }
   .gas-head .range-note { margin-left: 10px; }
   .chart-head-flex { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
   .chart-range-note { margin-top: 3px; text-align: right; }
@@ -157,7 +157,7 @@
   html[data-theme="light"] .gas-block { border-color: #cbd5e1; background: #ffffff; }
   html[data-theme="light"] .gas-head { color: #1e293b; }
   html[data-theme="light"] .gas-head span { color: #b45309; }
-  html[data-theme="light"] .range-note { color: #64748b; }
+  html[data-theme="light"] .range-note { color: #dc2626; }
   html[data-theme="light"] .gas-block th, html[data-theme="light"] .gas-block td { border-color: #cbd5e1; }
   html[data-theme="light"] .gas-block th { background: #e2e8f0; color: #1e293b; }
   html[data-theme="light"] .gas-block td:first-child { color: #b45309; }
@@ -1184,8 +1184,8 @@ function saveGasTableImage(gd) {
   var tw = ctx.measureText("校正ガス濃度一覧 ").width;
   ctx.fillStyle = tCol("#facc15", "#b45309");
   ctx.fillText(gd.name, pad + tw, pad + titleH / 2);
-  ctx.font = "13px sans-serif";
-  ctx.fillStyle = tCol("#93a5c4", "#64748b");
+  ctx.font = "bold 13px sans-serif";
+  ctx.fillStyle = tCol("#f87171", "#dc2626");
   ctx.textAlign = "right";
   ctx.fillText(rangeNotesForRows(gd.rows), W - pad, pad + titleH / 2);
   ctx.textAlign = "left";
@@ -1290,8 +1290,8 @@ function saveGasGraph(blockEl, gasName) {
     ctx.textBaseline = "top";
     ctx.fillText(it.title, pad, yy);
     if (it.note) {
-      ctx.font = "13px sans-serif";
-      ctx.fillStyle = tCol("#93a5c4", "#64748b");
+      ctx.font = "bold 13px sans-serif";
+      ctx.fillStyle = tCol("#f87171", "#dc2626");
       ctx.textAlign = "right";
       ctx.fillText(it.note, W - pad, yy + 5);
       ctx.textAlign = "left";
