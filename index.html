@@ -41,18 +41,6 @@
   .chip { padding: 8px 16px; border-radius: 999px; border: 1px solid #6ee7b7; background: linear-gradient(180deg, #10b981, #0d946e); color: #042018; font-size: 14px; font-weight: bold; cursor: pointer; font-family: inherit; box-shadow: 0 3px 8px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.35); }
   .chip:active { background: linear-gradient(180deg, #0d946e, #0b7a5c); transform: translateY(2px); box-shadow: 0 1px 3px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.2); }
   #rows .card::before { content: ""; display: block; height: 12px; margin: -16px -16px 14px; background: repeating-linear-gradient(45deg, #facc15 0 14px, #141414 14px 28px); }
-  .result { margin-top: 16px; background: #0a1322; border: 1px solid rgba(248,113,113,.4); border-radius: 12px; padding: 14px; box-shadow: inset 0 0 24px rgba(248,113,113,.07); }
-  .result .cap { font-size: 13px; color: #fca5a5; font-weight: bold; letter-spacing: .1em; margin-bottom: 10px; }
-  .result .vals { display: flex; gap: 10px; flex-wrap: wrap; }
-  .result .val { flex: 1; min-width: 130px; border-radius: 10px; padding: 12px 14px; }
-  .val-low { background: linear-gradient(180deg, rgba(248,113,113,.16), rgba(248,113,113,.05)); border: 1.5px solid rgba(248,113,113,.65); }
-  .val-high { background: linear-gradient(180deg, rgba(248,113,113,.16), rgba(248,113,113,.05)); border: 1.5px solid rgba(248,113,113,.65); }
-  .result .val .k { font-size: 12px; color: #aebdd6; }
-  .val .k { white-space: nowrap; }
-  .result .val .v { font-size: 36px; font-weight: bold; font-family: "Roboto Mono", "SF Mono", Consolas, monospace; letter-spacing: .02em; line-height: 1.25; }
-  .v-low { color: #f87171; text-shadow: 0 0 16px rgba(248,113,113,.55); }
-  .v-high { color: #f87171; text-shadow: 0 0 16px rgba(248,113,113,.55); }
-  .result .none { font-size: 14px; color: #888; }
   #addBtn { width: 100%; padding: 15px; font-size: 16px; font-weight: bold; letter-spacing: .05em; background: linear-gradient(180deg, #243a5c, #0d1a2e); color: #b8d6f5; border: 1px solid #40648f; border-radius: 12px; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.35); }
   #exportBtn { width: 100%; padding: 15px; font-size: 16px; font-weight: bold; letter-spacing: .05em; background: linear-gradient(180deg, #17452f, #082418); color: #b2e6c8; border: 1px solid #2f7d54; border-radius: 12px; cursor: pointer; margin-top: 10px; box-shadow: 0 4px 12px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.35); }
   #addBtn:active, #exportBtn:active { transform: translateY(1px); }
@@ -120,11 +108,6 @@
   .add-factor-btn { background: transparent; color: #7dd3fc; border: 1px dashed #2b3c5c; border-radius: 8px; padding: 8px 12px; font-size: 13px; cursor: pointer; }
   .factor-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .factor-hint { font-size: 12px; color: #93a5c4; }
-  .show-result { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #aebdd6; margin: 14px 0 0; cursor: pointer; }
-  .show-result input { width: 19px; height: 19px; accent-color: #e24848; cursor: pointer; }
-  .fgroup + .fgroup { margin-top: 12px; border-top: 1px dashed #26375a; padding-top: 10px; }
-  .fcap { font-size: 12px; color: #fca5a5; font-weight: bold; letter-spacing: .06em; margin-bottom: 6px; }
-  .result .none { color: #93a5c4; font-size: 14px; }
 
   /* ===== テーマ切替スイッチ ===== */
   .head-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
@@ -148,12 +131,6 @@
   html[data-theme="light"] select, html[data-theme="light"] input[type="number"], html[data-theme="light"] input[type="text"] { background: #ffffff; border-color: #94a3b8; color: #0f172a; }
   html[data-theme="light"] #chipBar { background: rgba(248,250,252,.95); }
   html[data-theme="light"] .chip { box-shadow: 0 3px 8px rgba(15,23,42,.18), inset 0 1px 0 rgba(255,255,255,.35); }
-  html[data-theme="light"] .result { background: #fffbeb; border-color: rgba(220,38,38,.45); box-shadow: none; }
-  html[data-theme="light"] .result .cap { color: #b91c1c; }
-  html[data-theme="light"] .val-low, html[data-theme="light"] .val-high { background: rgba(220,38,38,.05); border-color: rgba(220,38,38,.5); }
-  html[data-theme="light"] .result .val .k { color: #475569; }
-  html[data-theme="light"] .v-low, html[data-theme="light"] .v-high { color: #dc2626; text-shadow: none; }
-  html[data-theme="light"] .result .none { color: #64748b; }
   html[data-theme="light"] .gas-block { border-color: #cbd5e1; background: #ffffff; }
   html[data-theme="light"] .gas-head { color: #1e293b; }
   html[data-theme="light"] .gas-head span { color: #b45309; }
@@ -184,9 +161,6 @@
   html[data-theme="light"] .note { color: #64748b; border-top-color: #cbd5e1; }
   html[data-theme="light"] .add-factor-btn { color: #0284c7; border-color: #94a3b8; }
   html[data-theme="light"] .factor-hint { color: #64748b; }
-  html[data-theme="light"] .show-result { color: #475569; }
-  html[data-theme="light"] .fgroup + .fgroup { border-top-color: #cbd5e1; }
-  html[data-theme="light"] .fcap { color: #b91c1c; }
   html[data-theme="light"] .theme-switch { background: #e2e8f0; border-color: #94a3b8; }
   html[data-theme="light"] .theme-switch button { color: #64748b; }
   html[data-theme="light"] .theme-switch button.active { background: #ffffff; color: #0f172a; box-shadow: 0 1px 3px rgba(15,23,42,.25); }
@@ -267,7 +241,7 @@ function makeFactorRow(card) {
   var inp = row.querySelector(".in-factor");
   inp.addEventListener("input", function () {
     if (inp.value.indexOf("-") !== -1) inp.value = inp.value.replace(/-/g, "");
-    calc(card);
+    updateSummary(card);
   });
   inp.addEventListener("keydown", function (e) {
     if ((e.key === "Tab" && !e.shiftKey) || e.key === "Enter") {
@@ -287,7 +261,7 @@ function makeFactorRow(card) {
   row.querySelector(".factor-del").addEventListener("click", function () {
     row.remove();
     syncFactorDel(card);
-    calc(card);
+    updateSummary(card);
   });
   return row;
 }
@@ -333,14 +307,7 @@ function makeRow() {
     '<div class="factors"></div>' +
     '<div class="factor-actions"><button type="button" class="add-factor-btn">＋ 換算係数を追加</button>' +
     '<span class="factor-hint">入力欄でTABキー（スマホはエンターキー）を押しても入力欄が増えます</span></div>' +
-    '<label class="show-result"><input type="checkbox" class="chk-result"> 計算結果を表示する</label>' +
-    '<div class="result" style="display:none;"><div class="cap">校正に使用できるガス濃度</div>' +
-    '<div class="groups">' +
-    '<div class="fgroup"><div class="vals">' +
-    '<div class="val val-low"><div class="k">1st×1.12〜</div><div class="v v-low">―</div></div>' +
-    '<div class="val val-high"><div class="k">〜1st×1.6</div><div class="v v-high">―</div></div>' +
-    "</div></div>" +
-    "</div></div></div>";
+    "</div>";
 
   card.querySelector(".factors").appendChild(makeFactorRow(card));
 
@@ -386,12 +353,9 @@ function makeRow() {
 
   card.querySelector(".in-first").addEventListener("input", function () {
     if (this.value.indexOf("-") !== -1) this.value = this.value.replace(/-/g, "");
-    calc(card);
+    updateSummary(card);
   });
 
-  card.querySelector(".chk-result").addEventListener("change", function () {
-    card.querySelector(".result").style.display = this.checked ? "" : "none";
-  });
   updateSummary(card);
   return card;
 }
@@ -403,13 +367,6 @@ function updateSummary(card) {
   if (isNaN(first)) { sumEl.textContent = "未入力"; return; }
   var eff = getFactors(card);
   var txt = "1st = " + fmtF(first) + " ・ 係数 " + (eff.length ? eff.length + "個" : "なし");
-  var vs = card.querySelectorAll(".groups .v");
-  var mn = Infinity, mx = -Infinity;
-  for (var i = 0; i < vs.length; i++) {
-    var n = parseFloat(vs[i].textContent);
-    if (isFinite(n)) { if (n < mn) mn = n; if (n > mx) mx = n; }
-  }
-  if (mn !== Infinity) txt += " ・ 結果 " + mn.toFixed(2) + "〜" + mx.toFixed(2);
   sumEl.textContent = txt;
 }
 
@@ -436,52 +393,6 @@ function refreshChips() {
       bar.appendChild(chip);
     })(cards[i]);
   }
-}
-
-function calc(card) {
-  var first = parseFloat(card.querySelector(".in-first").value);
-  var groupsEl = card.querySelector(".groups");
-
-  if (isNaN(first)) {
-    groupsEl.innerHTML =
-      '<div class="fgroup"><div class="vals">' +
-      '<div class="val val-low"><div class="k">1st×1.12〜</div><div class="v v-low">―</div></div>' +
-      '<div class="val val-high"><div class="k">〜1st×1.6</div><div class="v v-high">―</div></div>' +
-      "</div></div>";
-    updateSummary(card);
-    return;
-  }
-
-  var eff = getFactors(card);
-  var list = eff.length ? eff : [null];
-  var html = "";
-  for (var i = 0; i < list.length; i++) {
-    var f = list[i];
-    var low = first * 1.12;
-    var high = first * 1.6;
-    var cap = "";
-    var lowTxt, highTxt;
-    if (f === null) {
-      lowTxt = fmtLow(low);
-      highTxt = fmt(high);
-    } else {
-      var fv = parseFloat(f);
-      cap = '<div class="fcap">換算係数 ' + f + "</div>";
-      if (isNaN(fv) || fv === 0) {
-        lowTxt = "係数0は不可";
-        highTxt = "係数0は不可";
-      } else {
-        lowTxt = fmtLow(low / fv);
-        highTxt = fmt(high / fv);
-      }
-    }
-    html += '<div class="fgroup">' + cap + '<div class="vals">' +
-      '<div class="val val-low"><div class="k">1st×1.12〜</div><div class="v v-low">' + lowTxt + "</div></div>" +
-      '<div class="val val-high"><div class="k">〜1st×1.6</div><div class="v v-high">' + highTxt + "</div></div>" +
-      "</div></div>";
-  }
-  groupsEl.innerHTML = html;
-  updateSummary(card);
 }
 
 document.getElementById("addBtn").addEventListener("click", function () {
