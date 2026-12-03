@@ -956,7 +956,7 @@ document.getElementById("exportBtn").addEventListener("click", function () {
       html += '<div class="gas-block" data-gi="' + gi + '">';
       var fList = distinctFirsts(rows);
       html += '<div class="gas-head">校正ガス濃度一覧 <span>' + gname + (fList.length ? " ・ 1st = " + fList.join(", ") : "") + '</span><span class="range-note">' + rangeNotesForRows(rows) + "</span></div>";
-      html += "<div class=\"table-wrap\"><table><tr><th class=\"grp-head\">No</th><th>係数</th><th>1st×1.12〜</th><th>〜1st×1.6</th><th>校正ガス濃度</th><th>校正ガス濃度×係数</th></tr>";
+      html += "<div class=\"table-wrap\"><table><tr><th class=\"grp-head\">No</th><th>係数</th><th>1st×1.12〜</th><th>〜1st×1.6</th><th>校正ガス濃度</th><th>校正ガス濃度<br>×係数</th></tr>";
       for (var k = 0; k < rows.length; k++) {
         var r = rows[k];
         var ge = (r.factor === "なし") ? null : cmap[r.first + "|" + fmtF(parseFloat(r.factor))];
@@ -1088,7 +1088,7 @@ function saveGasTableImage(gd) {
   var gmap = gasGroupMap(gd);
   var W = 720, pad = 24;
   var tableW = W - pad * 2;
-  var cols = [0.10, 0.13, 0.19, 0.18, 0.18, 0.22];
+  var cols = [0.11, 0.14, 0.20, 0.19, 0.19, 0.17];
   var colX = [pad];
   for (var ci = 0; ci < cols.length; ci++) colX.push(colX[ci] + Math.round(tableW * cols[ci]));
   colX[cols.length] = pad + tableW;
@@ -1126,7 +1126,12 @@ function saveGasTableImage(gd) {
   ctx.fillStyle = tCol("#bfe0ff", "#1e293b");
   for (var h = 0; h < heads.length; h++) {
     var hx = colX[h], hw = colX[h + 1] - colX[h];
-    if (h === 0) { ctx.textAlign = "center"; ctx.fillText(heads[h], hx + hw / 2, y + headH / 2); }
+    if (h === heads.length - 1) {
+      ctx.textAlign = "right";
+      ctx.fillText("校正ガス濃度", hx + hw - 10, y + headH / 2 - 9);
+      ctx.fillText("×係数", hx + hw - 10, y + headH / 2 + 10);
+    }
+    else if (h === 0) { ctx.textAlign = "center"; ctx.fillText(heads[h], hx + hw / 2, y + headH / 2); }
     else { ctx.textAlign = "right"; ctx.fillText(heads[h], hx + hw - 10, y + headH / 2); }
   }
   y += headH;
