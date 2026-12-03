@@ -78,7 +78,7 @@
   .gas-block td.gas-name { font-weight: bold; color: #facc15; font-family: inherit; }
   .gas-block .table-wrap { overflow-x: auto; }
   @media (max-width: 480px) {
-    .gas-block table { font-size: 11px; width: auto; min-width: 620px; }
+    .gas-block table { font-size: 11px; width: auto; min-width: 540px; }
     .gas-block th, .gas-block td { padding: 6px 3px; }
     .gas-block th { font-size: 10.5px; }
     .gas-block td.grp-cell { font-size: 13px; }
@@ -211,9 +211,13 @@ function gasStep(name) { return GAS_STEPS[name] || 0; }
 function rangeNoteText(first) {
   return "1st×1.12～1st×1.6の校正範囲は" + (first * 1.12).toFixed(2) + "～" + (first * 1.6).toFixed(2);
 }
-function rangeNotesForRows(rows) {
-  var firsts = [], notes = [];
+function distinctFirsts(rows) {
+  var firsts = [];
   for (var i = 0; i < rows.length; i++) if (firsts.indexOf(rows[i].first) === -1) firsts.push(rows[i].first);
+  return firsts;
+}
+function rangeNotesForRows(rows) {
+  var firsts = distinctFirsts(rows), notes = [];
   for (var j = 0; j < firsts.length; j++) notes.push(rangeNoteText(firsts[j]));
   return notes.join(" ／ ");
 }
@@ -949,8 +953,9 @@ document.getElementById("exportBtn").addEventListener("click", function () {
         for (var fk in gm) cmap[chartGroups[cg].first + "|" + fk] = gm[fk];
       }
       html += '<div class="gas-block" data-gi="' + gi + '">';
-      html += '<div class="gas-head">校正ガス濃度一覧 <span>' + gname + '</span><span class="range-note">' + rangeNotesForRows(rows) + "</span></div>";
-      html += "<div class=\"table-wrap\"><table><tr><th class=\"grp-head\">No</th><th>ガス名</th><th>1st</th><th>係数</th><th>1st×1.12〜</th><th>〜1st×1.6</th><th>校正ガス濃度</th><th>校正ガス濃度×係数</th></tr>";
+      var fList = distinctFirsts(rows);
+      html += '<div class="gas-head">校正ガス濃度一覧 <span>' + gname + (fList.length ? " ・ 1st = " + fList.join(", ") : "") + '</span><span class="range-note">' + rangeNotesForRows(rows) + "</span></div>";
+      html += "<div class=\"table-wrap\"><table><tr><th class=\"grp-head\">No</th><th>係数</th><th>1st×1.12〜</th><th>〜1st×1.6</th><th>校正ガス濃度</th><th>校正ガス濃度×係数</th></tr>";
       for (var k = 0; k < rows.length; k++) {
         var r = rows[k];
         var ge = (r.factor === "なし") ? null : cmap[r.first + "|" + fmtF(parseFloat(r.factor))];
@@ -964,7 +969,7 @@ document.getElementById("exportBtn").addEventListener("click", function () {
         var prodCell = ge
           ? '<td class="num-prod prod-cell"' + bgStyle + ">" + (ge.rec * parseFloat(r.factor)).toFixed(3) + "</td>"
           : '<td class="prod-cell"' + bgStyle + ">" + (r.factor === "なし" ? '<span style="color:' + tCol("#93a5c4", "#64748b") + '">－</span>' : "") + "</td>";
-        html += '<tr data-first="' + r.first + '" data-factor="' + r.factor + '">' + grpCell + '<td class="gas-name"' + bgStyle + ">" + r.name + "</td><td" + bgStyle + ">" + r.first + "</td><td" + bgStyle + ">" + r.factor + '</td><td class="num-low"' + bgStyle + ">" + r.low + '</td><td class="num-high"' + bgStyle + ">" + r.high + "</td>" + concCell + prodCell + "</tr>";
+        html += '<tr data-first="' + r.first + '" data-factor="' + r.factor + '">' + grpCell + "<td" + bgStyle + ">" + r.factor + '</td><td class="num-low"' + bgStyle + ">" + r.low + '</td><td class="num-high"' + bgStyle + ">" + r.high + "</td>" + concCell + prodCell + "</tr>";
       }
       html += "</table></div>";
       html += chartHtml;
@@ -1082,7 +1087,7 @@ function saveGasTableImage(gd) {
   var gmap = gasGroupMap(gd);
   var W = 720, pad = 24;
   var tableW = W - pad * 2;
-  var cols = [0.08, 0.11, 0.07, 0.11, 0.15, 0.14, 0.14, 0.20];
+  var cols = [0.10, 0.13, 0.19, 0.18, 0.18, 0.22];
   var colX = [pad];
   for (var ci = 0; ci < cols.length; ci++) colX.push(colX[ci] + Math.round(tableW * cols[ci]));
   colX[cols.length] = pad + tableW;
@@ -1105,6 +1110,8 @@ function saveGasTableImage(gd) {
   var tw = ctx.measureText("校正ガス濃度一覧 ").width;
   ctx.fillStyle = tCol("#facc15", "#b45309");
   ctx.fillText(gd.name, pad + tw, pad + titleH / 2);
+  var fList2 = distinctFirsts(gd.rows);
+  if (fList2.length) ctx.fillText(" ・ 1st = " + fList2.join(", "), pad + tw + ctx.measureText(gd.name).width, pad + titleH / 2);
   ctx.font = "bold 13px sans-serif";
   ctx.fillStyle = tCol("#f87171", "#dc2626");
   ctx.textAlign = "right";
@@ -1113,13 +1120,12 @@ function saveGasTableImage(gd) {
   var y = pad + titleH;
   ctx.fillStyle = tCol("#122544", "#e2e8f0");
   ctx.fillRect(pad, y, tableW, headH);
-  var heads = ["No", "ガス名", "1st", "係数", "1st×1.12〜", "〜1st×1.6", "校正ガス濃度", "校正ガス濃度×係数"];
+  var heads = ["No", "係数", "1st×1.12〜", "〜1st×1.6", "校正ガス濃度", "校正ガス濃度×係数"];
   ctx.font = "bold 14px sans-serif";
   ctx.fillStyle = tCol("#bfe0ff", "#1e293b");
   for (var h = 0; h < heads.length; h++) {
     var hx = colX[h], hw = colX[h + 1] - colX[h];
-    if (h === 0 || h === 2) { ctx.textAlign = "center"; ctx.fillText(heads[h], hx + hw / 2, y + headH / 2); }
-    else if (h === 1) { ctx.textAlign = "left"; ctx.fillText(heads[h], hx + 10, y + headH / 2); }
+    if (h === 0) { ctx.textAlign = "center"; ctx.fillText(heads[h], hx + hw / 2, y + headH / 2); }
     else { ctx.textAlign = "right"; ctx.fillText(heads[h], hx + hw - 10, y + headH / 2); }
   }
   y += headH;
@@ -1133,28 +1139,22 @@ function saveGasTableImage(gd) {
     ctx.font = "bold 17px sans-serif";
     if (ge) { ctx.fillStyle = grpText(ge.col); ctx.fillText(ge.mark, colX[0] + (colX[1] - colX[0]) / 2, cy); }
     else if (r.factor === "なし") { ctx.fillStyle = tCol("#93a5c4", "#64748b"); ctx.fillText("－", colX[0] + (colX[1] - colX[0]) / 2, cy); }
-    ctx.textAlign = "left";
-    ctx.font = "bold 15px sans-serif";
-    ctx.fillStyle = tCol("#facc15", "#b45309");
-    ctx.fillText(r.name, colX[1] + 10, cy);
-    ctx.textAlign = "center";
+    ctx.textAlign = "right";
     ctx.font = "15px monospace";
     ctx.fillStyle = tCol("#e8eef7", "#1e293b");
-    ctx.fillText(String(r.first), colX[2] + (colX[3] - colX[2]) / 2, cy);
-    ctx.textAlign = "right";
-    ctx.fillText(String(r.factor), colX[4] - 10, cy);
+    ctx.fillText(String(r.factor), colX[2] - 10, cy);
     ctx.font = "bold 15px monospace";
     ctx.fillStyle = tCol("#f87171", "#dc2626");
-    ctx.fillText(String(r.low), colX[5] - 10, cy);
-    ctx.fillText(String(r.high), colX[6] - 10, cy);
+    ctx.fillText(String(r.low), colX[3] - 10, cy);
+    ctx.fillText(String(r.high), colX[4] - 10, cy);
     ctx.fillStyle = ge ? tCol("#fde047", "#a16207") : tCol("#93a5c4", "#64748b");
-    ctx.fillText(ge ? ge.rec.toFixed(2) : (r.factor === "なし" ? "－" : ""), colX[7] - 10, cy);
+    ctx.fillText(ge ? ge.rec.toFixed(2) : (r.factor === "なし" ? "－" : ""), colX[5] - 10, cy);
     if (ge) {
       ctx.fillStyle = tCol("#7dd3fc", "#0284c7");
-      ctx.fillText((ge.rec * parseFloat(r.factor)).toFixed(3), colX[8] - 10, cy);
+      ctx.fillText((ge.rec * parseFloat(r.factor)).toFixed(3), colX[6] - 10, cy);
     } else if (r.factor === "なし") {
       ctx.fillStyle = tCol("#93a5c4", "#64748b");
-      ctx.fillText("－", colX[8] - 10, cy);
+      ctx.fillText("－", colX[6] - 10, cy);
     }
     y += rowH;
   }
