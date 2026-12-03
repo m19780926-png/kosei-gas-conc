@@ -231,9 +231,9 @@ var GASES = ["B2H6", "BF3", "CLF3", "DIPAS", "DMA", "F2", "HBR", "HF", "O3", "Si
 // ガスごとの測定刻み（最小デジット）。校正ガス濃度はこの刻みで測れる値にする。未登録のガスは刻みなし。
 var GAS_STEPS = { B2H6: 0.01, BF3: 0.1, CLF3: 0.1, DIPAS: 0.5, DMA: 0.5, F2: 0.1, HBR: 0.5, HF: 0.1, O3: 0.1, Si2H6: 0.1, WF6: 0.1 };
 function gasStep(name) { return GAS_STEPS[name] || 0; }
-// 校正範囲の注記文（例：1×1.12～1×1.6の校正範囲は1.12～1.60）
+// 校正範囲の注記文（例：1st×1.12～1st×1.6の校正範囲は1.12～1.60）
 function rangeNoteText(first) {
-  return first + "×1.12～" + first + "×1.6の校正範囲は" + (first * 1.12).toFixed(2) + "～" + (first * 1.6).toFixed(2);
+  return "1st×1.12～1st×1.6の校正範囲は" + (first * 1.12).toFixed(2) + "～" + (first * 1.6).toFixed(2);
 }
 function rangeNotesForRows(rows) {
   var firsts = [], notes = [];
