@@ -107,7 +107,10 @@
   .gas-block:last-child { margin-bottom: 0; }
   .gas-head { font-size: 17px; font-weight: bold; color: #dbe7f7; margin-bottom: 10px; }
   .gas-head span { color: #facc15; }
-  .gas-head .range-note { font-size: 12.5px; font-weight: normal; color: #93a5c4; margin-left: 10px; }
+  .range-note { font-size: 12.5px; font-weight: normal; color: #93a5c4; }
+  .gas-head .range-note { margin-left: 10px; }
+  .chart-head-flex { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+  .chart-range-note { margin-top: 3px; text-align: right; }
   #resetBtn { width: 100%; padding: 12px; font-size: 14px; background: transparent; color: #aebdd6; border: 1px solid #3b4c6b; border-radius: 12px; cursor: pointer; margin-top: 10px; }
   .note { font-size: 12px; color: #7e90ad; margin-top: 20px; line-height: 1.8; border-top: 1px solid #22345a; padding-top: 14px; }
 
@@ -154,7 +157,7 @@
   html[data-theme="light"] .gas-block { border-color: #cbd5e1; background: #ffffff; }
   html[data-theme="light"] .gas-head { color: #1e293b; }
   html[data-theme="light"] .gas-head span { color: #b45309; }
-  html[data-theme="light"] .gas-head .range-note { color: #64748b; }
+  html[data-theme="light"] .range-note { color: #64748b; }
   html[data-theme="light"] .gas-block th, html[data-theme="light"] .gas-block td { border-color: #cbd5e1; }
   html[data-theme="light"] .gas-block th { background: #e2e8f0; color: #1e293b; }
   html[data-theme="light"] .gas-block td:first-child { color: #b45309; }
@@ -228,6 +231,16 @@ var GASES = ["B2H6", "BF3", "CLF3", "DIPAS", "DMA", "F2", "HBR", "HF", "O3", "Si
 // ガスごとの測定刻み（最小デジット）。校正ガス濃度はこの刻みで測れる値にする。未登録のガスは刻みなし。
 var GAS_STEPS = { B2H6: 0.01, BF3: 0.1, CLF3: 0.1, DIPAS: 0.5, DMA: 0.5, F2: 0.1, HBR: 0.5, HF: 0.1, O3: 0.1, Si2H6: 0.1, WF6: 0.1 };
 function gasStep(name) { return GAS_STEPS[name] || 0; }
+// 校正範囲の注記文（例：1×1.12～1×1.6の校正範囲は1.12～1.60）
+function rangeNoteText(first) {
+  return first + "×1.12～" + first + "×1.6の校正範囲は" + (first * 1.12).toFixed(2) + "～" + (first * 1.6).toFixed(2);
+}
+function rangeNotesForRows(rows) {
+  var firsts = [], notes = [];
+  for (var i = 0; i < rows.length; i++) if (firsts.indexOf(rows[i].first) === -1) firsts.push(rows[i].first);
+  for (var j = 0; j < firsts.length; j++) notes.push(rangeNoteText(firsts[j]));
+  return notes.join(" ／ ");
+}
 
 function trunc2(n) {
   return Math.floor(n * 100 + 1e-9) / 100;
@@ -892,9 +905,11 @@ function chartBlock(grp, idx) {
   patHtml += "</div>";
   var plansDef = planGroups(grp.ranges, PATTERNS[DEFAULT_PATTERN].threshold, gasStep(grp.name));
   return '<div class="chart-block" data-gidx="' + idx + '">' +
+    '<div class="chart-head-flex"><div class="chart-head-main">' +
     '<div class="chart-title">' + grp.name + " ・ 1st = " + grp.first + '</div>' +
     '<div class="chart-note">横棒：その係数で使える濃度範囲<br>帯：まとめて校正できる共通範囲（まとめと同色）</div>' +
     '<div class="conc-row"><label>今のガス濃度は？</label><input type="number" class="conc-input" step="any" inputmode="decimal" placeholder="濃度"></div>' +
+    '</div><div class="range-note chart-range-note">' + rangeNoteText(grp.first) + '</div></div>' +
     '<div class="conc-result" style="display:none;"></div>' +
     '<div class="svg-wrap">' + renderChartSVG(grp, null, DEFAULT_PATTERN) + "</div>" + patHtml +
     '<div class="plan-wrap">' + planBoxHtml(plansDef, DEFAULT_PATTERN) + "</div></div>";
@@ -1016,14 +1031,7 @@ document.getElementById("exportBtn").addEventListener("click", function () {
         for (var fk in gm) cmap[chartGroups[cg].first + "|" + fk] = gm[fk];
       }
       html += '<div class="gas-block" data-gi="' + gi + '">';
-      var firsts = [];
-      for (var fi2 = 0; fi2 < rows.length; fi2++) if (firsts.indexOf(rows[fi2].first) === -1) firsts.push(rows[fi2].first);
-      var notes = [];
-      for (var fn = 0; fn < firsts.length; fn++) {
-        var fv2 = firsts[fn];
-        notes.push(fv2 + "×1.12～" + fv2 + "×1.6の校正範囲は" + (fv2 * 1.12).toFixed(2) + "～" + (fv2 * 1.6).toFixed(2));
-      }
-      html += '<div class="gas-head">校正ガス濃度一覧 <span>' + gname + '</span><span class="range-note">' + notes.join(" ／ ") + "</span></div>";
+      html += '<div class="gas-head">校正ガス濃度一覧 <span>' + gname + '</span><span class="range-note">' + rangeNotesForRows(rows) + "</span></div>";
       html += "<div class=\"table-wrap\"><table><tr><th class=\"grp-head\">No</th><th>ガス名</th><th>1st</th><th>係数</th><th>1st×1.12〜</th><th>〜1st×1.6</th><th>校正ガス濃度</th></tr>";
       for (var k = 0; k < rows.length; k++) {
         var r = rows[k];
@@ -1176,6 +1184,11 @@ function saveGasTableImage(gd) {
   var tw = ctx.measureText("校正ガス濃度一覧 ").width;
   ctx.fillStyle = tCol("#facc15", "#b45309");
   ctx.fillText(gd.name, pad + tw, pad + titleH / 2);
+  ctx.font = "13px sans-serif";
+  ctx.fillStyle = tCol("#93a5c4", "#64748b");
+  ctx.textAlign = "right";
+  ctx.fillText(rangeNotesForRows(gd.rows), W - pad, pad + titleH / 2);
+  ctx.textAlign = "left";
   var y = pad + titleH;
   ctx.fillStyle = tCol("#122544", "#e2e8f0");
   ctx.fillRect(pad, y, tableW, headH);
@@ -1251,7 +1264,8 @@ function saveGasGraph(blockEl, gasName) {
     for (var q = 0; q < plEls.length; q++) planLines.push(plEls[q].textContent);
     var planH = planHead ? (30 + planLines.length * 25 + 6) : 0;
     var h = 34 + (resText ? 30 : 0) + 8 + svgH + planH;
-    items.push({ title: b.querySelector(".chart-title").textContent, svg: svg, svgH: svgH, resText: resText, planHead: planHead ? planHead.textContent : "", planLines: planLines, planH: planH, h: h });
+    var cg = chartGroups[Number(b.getAttribute("data-gidx"))];
+    items.push({ title: b.querySelector(".chart-title").textContent, note: cg ? rangeNoteText(cg.first) : "", svg: svg, svgH: svgH, resText: resText, planHead: planHead ? planHead.textContent : "", planLines: planLines, planH: planH, h: h });
     totalH += h + gap;
   }
   totalH += pad - gap;
@@ -1275,6 +1289,13 @@ function saveGasGraph(blockEl, gasName) {
     ctx.font = "bold 21px sans-serif";
     ctx.textBaseline = "top";
     ctx.fillText(it.title, pad, yy);
+    if (it.note) {
+      ctx.font = "13px sans-serif";
+      ctx.fillStyle = tCol("#93a5c4", "#64748b");
+      ctx.textAlign = "right";
+      ctx.fillText(it.note, W - pad, yy + 5);
+      ctx.textAlign = "left";
+    }
     yy += 34;
     if (it.resText) {
       ctx.fillStyle = tCol("#fde047", "#a16207");
