@@ -224,7 +224,7 @@
 <script>
 var GASES = ["B2H6", "BF3", "CLF3", "DIPAS", "DMA", "F2", "HBR", "HF", "O3", "Si2H6", "WF6"];
 // ガスごとの測定刻み（最小デジット）。校正ガス濃度はこの刻みで測れる値にする。未登録のガスは刻みなし。
-var GAS_STEPS = { DMA: 0.5 };
+var GAS_STEPS = { B2H6: 0.01, BF3: 0.1, CLF3: 0.1, DIPAS: 0.5, DMA: 0.5, F2: 0.1, HBR: 0.5, HF: 0.1, O3: 0.1, Si2H6: 0.1, WF6: 0.1 };
 function gasStep(name) { return GAS_STEPS[name] || 0; }
 
 function trunc2(n) {
@@ -599,17 +599,19 @@ function groupStats(idxs, ranges, step) {
   }
   var rec;
   if (step) {
-    // 刻みあり：共通範囲の中にある最大の刻み値を濃度にする（1st×1.6は超えない）。
-    // 共通範囲に刻み値が無い組は rec = null（組分け側で分割する）。単独の場合は従来計算にフォールバック。
-    var kk = Math.floor(wmax / step + 1e-9);
-    var sv = Math.round(kk * step * 1e9) / 1e9;
-    if (sv >= wmin - 1e-9) {
+    // 刻みあり：通常の推奨濃度を刻みに切り上げる。切り上げると共通範囲の上限（1st×1.6）を超える場合は、
+    // 範囲内にある最大の刻み値にする。共通範囲に刻み値が無い組は rec = null（組分け側で分割する）。
+    // 単独で刻み値が無い場合は従来計算にフォールバック。
+    var recB = trunc2(wmax - (wmax - wmin) * 0.1);
+    var recMinS = ceil2(wmin), recMaxS = trunc2(wmax);
+    if (recB < recMinS) recB = recMinS;
+    if (recB > recMaxS) recB = recMaxS;
+    var sv = Math.round(Math.ceil(recB / step - 1e-9) * step * 1e9) / 1e9;
+    if (sv > wmax) sv = Math.round(Math.floor(wmax / step + 1e-9) * step * 1e9) / 1e9;
+    if (sv >= wmin - 1e-9 && sv <= wmax + 1e-9) {
       rec = sv;
     } else if (idxs.length === 1) {
-      rec = trunc2(wmax - (wmax - wmin) * 0.1);
-      var recMin1 = ceil2(wmin), recMax1 = trunc2(wmax);
-      if (rec < recMin1) rec = recMin1;
-      if (rec > recMax1) rec = recMax1;
+      rec = recB;
     } else {
       rec = null;
     }
