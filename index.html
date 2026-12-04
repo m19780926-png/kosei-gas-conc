@@ -27,6 +27,9 @@
   label { display: block; font-size: 12px; color: #9fb0c9; margin: 12px 0 5px; letter-spacing: .05em; }
   select, input[type="number"], input[type="text"] { width: 100%; padding: 12px; font-size: 16px; border: 1px solid #2b3c5c; border-radius: 10px; background: #0b1425; color: #eef4ff; }
   select:focus, input:focus { outline: none; border-color: #38bdf8; box-shadow: 0 0 0 3px rgba(56,189,248,.25); }
+  .gas-row { display: flex; gap: 10px; }
+  .gas-row .gas-col { flex: 1.15; min-width: 0; }
+  .gas-row .digit-col { flex: 1; min-width: 0; }
   #rows .card { overflow: hidden; }
   #rows .row-title { font-size: 23px; color: #facc15; letter-spacing: .04em; text-shadow: 0 0 14px rgba(250,204,21,.4); }
   #rows .row-head { justify-content: flex-start; cursor: pointer; }
@@ -207,7 +210,17 @@
 var GASES = ["B2H6", "BF3", "CLF3", "DIPAS", "DMA", "F2", "HBR", "HF", "O3", "Si2H6", "WF6"];
 // ガスごとの測定刻み（最小デジット）。校正ガス濃度はこの刻みで測れる値にする。未登録のガスは刻みなし。
 var GAS_STEPS = { B2H6: 0.01, BF3: 0.1, CLF3: 0.1, DIPAS: 0.5, DMA: 0.5, F2: 0.1, HBR: 0.5, HF: 0.1, O3: 0.1, Si2H6: 0.1, WF6: 0.1 };
-function gasStep(name) { return GAS_STEPS[name] || 0; }
+var STEP_OVERRIDES = {};
+function gasStep(name) {
+  if (Object.prototype.hasOwnProperty.call(STEP_OVERRIDES, name)) return STEP_OVERRIDES[name];
+  return GAS_STEPS[name] || 0;
+}
+function cardGasName(card) {
+  var s = card.querySelector(".gas-sel");
+  if (!s) return "";
+  if (s.value === "__other__") return card.querySelector(".gas-free").value.trim();
+  return s.value;
+}
 // 校正範囲の注記文（例：1st×1.12～1st×1.6の校正範囲は1.12～1.60）
 function rangeNoteText(first) {
   return "1st×1.12～1st×1.6の校正範囲は" + (first * 1.12).toFixed(2) + "～" + (first * 1.6).toFixed(2);
@@ -304,8 +317,12 @@ function makeRow() {
     '<span class="row-summary"></span>' +
     '<button class="del-btn" type="button">削除</button></div>' +
     '<div class="card-body">' +
-    '<label>ガス名</label>' +
-    '<select class="gas-sel">' + options + "</select>" +
+    '<div class="gas-row">' +
+    '<div class="gas-col"><label>ガス名</label>' +
+    '<select class="gas-sel">' + options + "</select></div>" +
+    '<div class="digit-col"><label>濃度確定時の最小目盛り</label>' +
+    '<input type="number" class="in-step" inputmode="decimal" step="any" placeholder="－"></div>' +
+    "</div>" +
     '<input type="text" class="gas-free" placeholder="ガス名を入力" style="display:none;margin-top:8px;">' +
     '<label>1st</label>' +
     '<input type="number" class="in-first" inputmode="decimal" step="any" placeholder="例：25">' +
@@ -319,6 +336,26 @@ function makeRow() {
 
   var sel = card.querySelector(".gas-sel");
   var free = card.querySelector(".gas-free");
+  var stepIn = card.querySelector(".in-step");
+  function syncStepField() {
+    var n = cardGasName(card);
+    var st = n ? gasStep(n) : 0;
+    stepIn.value = st ? String(st) : "";
+  }
+  stepIn.addEventListener("input", function () {
+    if (this.value.indexOf("-") !== -1) this.value = this.value.replace(/-/g, "");
+    var n = cardGasName(card);
+    if (!n) return;
+    var v = parseFloat(this.value);
+    STEP_OVERRIDES[n] = (this.value.trim() === "" || isNaN(v) || v < 0) ? 0 : v;
+    var all = document.querySelectorAll("#rows .card");
+    for (var i = 0; i < all.length; i++) {
+      if (all[i] !== card && cardGasName(all[i]) === n) {
+        var other = all[i].querySelector(".in-step");
+        if (other) other.value = this.value;
+      }
+    }
+  });
   function updateTitle() {
     var name = "";
     if (sel.value === "__other__") {
@@ -332,6 +369,7 @@ function makeRow() {
   sel.addEventListener("change", function () {
     free.style.display = (sel.value === "__other__") ? "block" : "none";
     updateTitle();
+    syncStepField();
     var target = null;
     if (sel.value === "__other__") target = free;
     else if (sel.value) target = card.querySelector(".in-first");
