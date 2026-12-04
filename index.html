@@ -222,9 +222,9 @@ function cardGasName(card) {
   if (s.value === "__other__") return card.querySelector(".gas-free").value.trim();
   return s.value;
 }
-// 校正範囲の注記文（例：1st×1.12～1st×1.6の校正範囲は1.12～1.60）
+// 校正範囲の注記文（例：1st×1.12～1.6の校正範囲は1.12～1.60）
 function rangeNoteText(first) {
-  return "1st×1.12～1st×1.6の校正範囲は" + (first * 1.12).toFixed(2) + "～" + (first * 1.6).toFixed(2);
+  return "1st×1.12～1.6の校正範囲は" + (first * 1.12).toFixed(2) + "～" + (first * 1.6).toFixed(2);
 }
 function distinctFirsts(rows) {
   var firsts = [];
