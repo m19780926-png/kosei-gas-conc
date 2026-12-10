@@ -104,6 +104,7 @@
   .gas-head .range-note { margin-left: auto; color: #f87171; }
   .resp-note { font-size: 14px; font-weight: bold; color: #34d399; margin: -4px 0 10px; }
   .resp-note .resp-val { color: #e8eef7; }
+  .resp-note-sub { font-size: 12px; color: #93a5c4; }
   .chart-head-flex { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
   .chart-range-note { margin-top: 3px; text-align: right; }
   #resetBtn { width: 100%; padding: 12px; font-size: 14px; background: transparent; color: #aebdd6; border: 1px solid #3b4c6b; border-radius: 12px; cursor: pointer; margin-top: 10px; }
@@ -145,6 +146,7 @@
   html[data-theme="light"] .gas-head .range-note { color: #dc2626; }
   html[data-theme="light"] .resp-note { color: #059669; }
   html[data-theme="light"] .resp-note .resp-val { color: #1e293b; }
+  html[data-theme="light"] .resp-note-sub { color: #64748b; }
   html[data-theme="light"] .gas-block th, html[data-theme="light"] .gas-block td { border-color: #cbd5e1; }
   html[data-theme="light"] .gas-block th { background: #e2e8f0; color: #1e293b; }
   html[data-theme="light"] .gas-block td:first-child { color: #b45309; }
@@ -248,19 +250,19 @@ function respDiv16Parts(rows, cmap) {
     var r = rows[i];
     if (r.factor === "なし") continue;
     var ge = cmap[r.first + "|" + fmtF(parseFloat(r.factor))];
-    if (ge) parts.push({ mark: ge.mark, val: respDiv16Value(ge.rec, r.factor), col: ge.col });
+    if (ge) parts.push({ mark: ge.mark, factor: r.factor, val: respDiv16Value(ge.rec, r.factor), col: ge.col });
   }
   return parts;
 }
 function respDiv16Text(rows, cmap) {
   var parts = respDiv16Parts(rows, cmap);
-  return parts.length ? "応答値　" + parts.map(function (x) { return x.mark + x.val; }).join("　") : "";
+  return parts.length ? "応答値（カッコ内は係数）　" + parts.map(function (x) { return x.mark + "(" + x.factor + ")" + x.val; }).join("　") : "";
 }
 function respDiv16Html(rows, cmap) {
   var parts = respDiv16Parts(rows, cmap);
   if (!parts.length) return "";
-  return "応答値　" + parts.map(function (x) {
-    return '<span style="color:' + grpText(x.col) + '">' + x.mark + x.val + "</span>";
+  return '応答値<span class="resp-note-sub">（カッコ内は係数）</span>　' + parts.map(function (x) {
+    return '<span style="color:' + grpText(x.col) + '">' + x.mark + "(" + x.factor + ")" + x.val + "</span>";
   }).join("　");
 }
 
@@ -892,9 +894,9 @@ function recolorGasList(gasBlock, grp, pat) {
       var prodV = prodEl ? parseFloat(prodEl.textContent) : NaN;
       var e2 = (String(trs[j].getAttribute("data-first")) === String(grp.first)) ? cmap[fmtF(parseFloat(f2))] : null;
       var col2 = e2 ? grpText(e2.col) : (markEl && markEl.firstChild ? markEl.firstChild.style.color : "");
-      if (markEl && !isNaN(prodV)) parts.push('<span style="color:' + col2 + '">' + markEl.textContent.trim() + (prodV / 1.6).toFixed(3) + "</span>");
+      if (markEl && !isNaN(prodV)) parts.push('<span style="color:' + col2 + '">' + markEl.textContent.trim() + "(" + f2 + ")" + (prodV / 1.6).toFixed(3) + "</span>");
     }
-    if (parts.length) respEl.innerHTML = "応答値　" + parts.join("　");
+    if (parts.length) respEl.innerHTML = '応答値<span class="resp-note-sub">（カッコ内は係数）</span>　' + parts.join("　");
   }
 }
 
@@ -1177,7 +1179,9 @@ function saveGasTableImage(gd) {
   colX[cols.length] = pad + tableW;
   var titleH = 40, headH = 38, rowH = 38;
   var respParts2 = respDiv16Parts(gd.rows, gmap);
-  var respH = respParts2.length ? 30 : 0;
+  var respEstW = respParts2.length ? 200 + respParts2.length * 145 : 0;
+  var respLines = respParts2.length ? Math.max(1, Math.ceil(respEstW / tableW)) : 0;
+  var respH = respLines * 28;
   var tableH = headH + rowH * gd.rows.length;
   var H = pad + titleH + respH + tableH + pad;
   var canvas = document.createElement("canvas");
@@ -1207,13 +1211,22 @@ function saveGasTableImage(gd) {
     ctx.font = "bold 15px sans-serif";
     ctx.fillStyle = tCol("#34d399", "#059669");
     var rx = pad;
-    ctx.fillText("応答値　", rx, pad + titleH + respH / 2);
-    rx += ctx.measureText("応答値　").width;
+    ctx.fillText("応答値", rx, pad + titleH + 14);
+    rx += ctx.measureText("応答値").width;
+    ctx.font = "bold 12px sans-serif";
+    ctx.fillStyle = tCol("#93a5c4", "#64748b");
+    ctx.fillText("（カッコ内は係数）　", rx, pad + titleH + 14);
+    rx += ctx.measureText("（カッコ内は係数）　").width;
+    ctx.font = "bold 15px sans-serif";
+    var ry = pad + titleH + 14;
+    // 見出しは1行目の左に描画済みのため、項目はその右から開始し、はみ出す場合は次の行へ
     for (var rp = 0; rp < respParts2.length; rp++) {
-      var seg = respParts2[rp].mark + respParts2[rp].val;
+      var seg = respParts2[rp].mark + "(" + respParts2[rp].factor + ")" + respParts2[rp].val;
+      var segW = ctx.measureText(seg).width;
+      if (rx + segW > W - pad && rp > 0) { rx = pad; ry += 28; }
       ctx.fillStyle = grpText(respParts2[rp].col);
-      ctx.fillText(seg, rx, pad + titleH + respH / 2);
-      rx += ctx.measureText(seg + "　").width;
+      ctx.fillText(seg, rx, ry);
+      rx += segW + ctx.measureText("　").width;
     }
   }
   var y = pad + titleH + respH;
