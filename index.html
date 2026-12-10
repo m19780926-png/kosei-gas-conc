@@ -102,6 +102,8 @@
   .gas-head span { color: #facc15; }
   .range-note { font-size: 12.5px; font-weight: bold; color: #f87171; }
   .gas-head .range-note { margin-left: auto; color: #f87171; }
+  .resp-note { font-size: 14px; font-weight: bold; color: #34d399; margin: -4px 0 10px; }
+  .resp-note .resp-val { color: #e8eef7; }
   .chart-head-flex { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
   .chart-range-note { margin-top: 3px; text-align: right; }
   #resetBtn { width: 100%; padding: 12px; font-size: 14px; background: transparent; color: #aebdd6; border: 1px solid #3b4c6b; border-radius: 12px; cursor: pointer; margin-top: 10px; }
@@ -141,6 +143,8 @@
   html[data-theme="light"] .gas-head span { color: #b45309; }
   html[data-theme="light"] .range-note { color: #dc2626; }
   html[data-theme="light"] .gas-head .range-note { color: #dc2626; }
+  html[data-theme="light"] .resp-note { color: #059669; }
+  html[data-theme="light"] .resp-note .resp-val { color: #1e293b; }
   html[data-theme="light"] .gas-block th, html[data-theme="light"] .gas-block td { border-color: #cbd5e1; }
   html[data-theme="light"] .gas-block th { background: #e2e8f0; color: #1e293b; }
   html[data-theme="light"] .gas-block td:first-child { color: #b45309; }
@@ -234,6 +238,19 @@ function rangeNotesForRows(rows) {
   var firsts = distinctFirsts(rows), notes = [];
   for (var j = 0; j < firsts.length; j++) notes.push(rangeNoteText(firsts[j]));
   return notes.join(" ／ ");
+}
+
+// 応答値（校正ガス濃度×係数）÷1.6 をNo毎に小数第3位まで（末尾の0も表示）
+function respDiv16Value(rec, factor) { return (rec * parseFloat(factor) / 1.6).toFixed(3); }
+function respDiv16Text(rows, cmap) {
+  var parts = [];
+  for (var i = 0; i < rows.length; i++) {
+    var r = rows[i];
+    if (r.factor === "なし") continue;
+    var ge = cmap[r.first + "|" + fmtF(parseFloat(r.factor))];
+    if (ge) parts.push(ge.mark + respDiv16Value(ge.rec, r.factor));
+  }
+  return parts.length ? "応答値　" + parts.join("　") : "";
 }
 
 function trunc2(n) {
@@ -853,6 +870,19 @@ function recolorGasList(gasBlock, grp, pat) {
       pTd.textContent = (e.rec * parseFloat(f)).toFixed(3);
     }
   }
+  var respEl = gasBlock.querySelector(".resp-note");
+  if (respEl) {
+    var parts = [];
+    for (var j = 0; j < trs.length; j++) {
+      var f2 = trs[j].getAttribute("data-factor");
+      if (!f2 || f2 === "なし") continue;
+      var markEl = trs[j].querySelector("td.grp-cell");
+      var prodEl = trs[j].querySelector("td.prod-cell");
+      var prodV = prodEl ? parseFloat(prodEl.textContent) : NaN;
+      if (markEl && !isNaN(prodV)) parts.push(markEl.textContent.trim() + (prodV / 1.6).toFixed(3));
+    }
+    if (parts.length) respEl.textContent = "応答値　" + parts.join("　");
+  }
 }
 
 function chartBlock(grp, idx) {
@@ -994,6 +1024,8 @@ document.getElementById("exportBtn").addEventListener("click", function () {
       html += '<div class="gas-block" data-gi="' + gi + '">';
       var fList = distinctFirsts(rows);
       html += '<div class="gas-head">校正ガス濃度一覧 <span>' + gname + (fList.length ? " ・ 1st = " + fList.join(", ") : "") + '</span><span class="range-note">' + rangeNotesForRows(rows) + "</span></div>";
+      var respTxt = respDiv16Text(rows, cmap);
+      if (respTxt) html += '<div class="resp-note">' + respTxt + "</div>";
       html += "<div class=\"table-wrap\"><table><tr><th class=\"grp-head\">No</th><th>係数</th><th>1st×1.12〜</th><th>〜1st×1.6</th><th>校正ガス濃度</th><th>校正ガス濃度<br>×係数</th></tr>";
       for (var k = 0; k < rows.length; k++) {
         var r = rows[k];
@@ -1063,12 +1095,12 @@ function stampNow() {
 function downloadGasCSV(gd) {
   if (!gd || !gd.rows.length) return;
   var gmap = gasGroupMap(gd);
-  var lines = ["No,ガス名,1st,係数,1st×1.12〜,〜1st×1.6,校正ガス濃度,校正ガス濃度×係数"];
+  var lines = ["No,ガス名,1st,係数,1st×1.12〜,〜1st×1.6,校正ガス濃度,校正ガス濃度×係数,応答値"];
   for (var i = 0; i < gd.rows.length; i++) {
     var r = gd.rows[i];
     var ge = groupEntryFor(gmap, r);
     var nm = '"' + String(r.name).replace(/"/g, '""') + '"';
-    lines.push((ge ? ge.mark : "") + "," + nm + "," + r.first + "," + r.factor + "," + r.low + "," + r.high + "," + (ge ? ge.rec.toFixed(2) : "") + "," + (ge ? (ge.rec * parseFloat(r.factor)).toFixed(3) : ""));
+    lines.push((ge ? ge.mark : "") + "," + nm + "," + r.first + "," + r.factor + "," + r.low + "," + r.high + "," + (ge ? ge.rec.toFixed(2) : "") + "," + (ge ? (ge.rec * parseFloat(r.factor)).toFixed(3) : "") + "," + (ge ? respDiv16Value(ge.rec, r.factor) : ""));
   }
   var blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv" });
   var a = document.createElement("a");
@@ -1085,7 +1117,7 @@ function copyGasText(gd) {
   for (var i = 0; i < gd.rows.length; i++) {
     var r = gd.rows[i];
     var ge = groupEntryFor(gmap, r);
-    lines.push((ge ? ge.mark + " " : "") + r.name + "　1st：" + r.first + "　係数：" + r.factor + "　1st×1.12〜：" + r.low + "　〜1st×1.6：" + r.high + (ge ? "　校正ガス濃度：" + ge.rec.toFixed(2) + "　校正ガス濃度×係数：" + (ge.rec * parseFloat(r.factor)).toFixed(3) : ""));
+    lines.push((ge ? ge.mark + " " : "") + r.name + "　1st：" + r.first + "　係数：" + r.factor + "　1st×1.12〜：" + r.low + "　〜1st×1.6：" + r.high + (ge ? "　校正ガス濃度：" + ge.rec.toFixed(2) + "　校正ガス濃度×係数：" + (ge.rec * parseFloat(r.factor)).toFixed(3) + "　応答値：" + respDiv16Value(ge.rec, r.factor) : ""));
   }
   var text = lines.join("\n");
   if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -1131,8 +1163,10 @@ function saveGasTableImage(gd) {
   for (var ci = 0; ci < cols.length; ci++) colX.push(colX[ci] + Math.round(tableW * cols[ci]));
   colX[cols.length] = pad + tableW;
   var titleH = 40, headH = 38, rowH = 38;
+  var respTxt2 = respDiv16Text(gd.rows, gmap);
+  var respH = respTxt2 ? 30 : 0;
   var tableH = headH + rowH * gd.rows.length;
-  var H = pad + titleH + tableH + pad;
+  var H = pad + titleH + respH + tableH + pad;
   var canvas = document.createElement("canvas");
   var scale = 2;
   canvas.width = W * scale;
@@ -1156,7 +1190,12 @@ function saveGasTableImage(gd) {
   ctx.textAlign = "right";
   ctx.fillText(rangeNotesForRows(gd.rows), W - pad, pad + titleH / 2);
   ctx.textAlign = "left";
-  var y = pad + titleH;
+  if (respTxt2) {
+    ctx.font = "bold 15px sans-serif";
+    ctx.fillStyle = tCol("#34d399", "#059669");
+    ctx.fillText(respTxt2, pad, pad + titleH + respH / 2);
+  }
+  var y = pad + titleH + respH;
   ctx.fillStyle = tCol("#122544", "#e2e8f0");
   ctx.fillRect(pad, y, tableW, headH);
   var heads = ["No", "係数", "1st×1.12〜", "〜1st×1.6", "校正ガス濃度", "校正ガス濃度×係数"];
@@ -1204,11 +1243,11 @@ function saveGasTableImage(gd) {
   }
   ctx.strokeStyle = tCol("#26375a", "#cbd5e1");
   ctx.lineWidth = 1;
-  ctx.strokeRect(pad, pad + titleH, tableW, tableH);
+  ctx.strokeRect(pad, pad + titleH + respH, tableW, tableH);
   ctx.beginPath();
-  var yy = pad + titleH + headH;
+  var yy = pad + titleH + respH + headH;
   for (var li = 0; li < gd.rows.length; li++) { ctx.moveTo(pad, yy); ctx.lineTo(pad + tableW, yy); yy += rowH; }
-  for (var vi = 1; vi < colX.length - 1; vi++) { ctx.moveTo(colX[vi], pad + titleH); ctx.lineTo(colX[vi], pad + titleH + tableH); }
+  for (var vi = 1; vi < colX.length - 1; vi++) { ctx.moveTo(colX[vi], pad + titleH + respH); ctx.lineTo(colX[vi], pad + titleH + respH + tableH); }
   ctx.stroke();
   var a = document.createElement("a");
   a.href = canvas.toDataURL("image/png");
