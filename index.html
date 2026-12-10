@@ -242,15 +242,26 @@ function rangeNotesForRows(rows) {
 
 // 応答値（校正ガス濃度×係数）÷1.6 をNo毎に小数第3位まで（末尾の0も表示）
 function respDiv16Value(rec, factor) { return (rec * parseFloat(factor) / 1.6).toFixed(3); }
-function respDiv16Text(rows, cmap) {
+function respDiv16Parts(rows, cmap) {
   var parts = [];
   for (var i = 0; i < rows.length; i++) {
     var r = rows[i];
     if (r.factor === "なし") continue;
     var ge = cmap[r.first + "|" + fmtF(parseFloat(r.factor))];
-    if (ge) parts.push(ge.mark + respDiv16Value(ge.rec, r.factor));
+    if (ge) parts.push({ mark: ge.mark, val: respDiv16Value(ge.rec, r.factor), col: ge.col });
   }
-  return parts.length ? "応答値　" + parts.join("　") : "";
+  return parts;
+}
+function respDiv16Text(rows, cmap) {
+  var parts = respDiv16Parts(rows, cmap);
+  return parts.length ? "応答値　" + parts.map(function (x) { return x.mark + x.val; }).join("　") : "";
+}
+function respDiv16Html(rows, cmap) {
+  var parts = respDiv16Parts(rows, cmap);
+  if (!parts.length) return "";
+  return "応答値　" + parts.map(function (x) {
+    return '<span style="color:' + grpText(x.col) + '">' + x.mark + x.val + "</span>";
+  }).join("　");
 }
 
 function trunc2(n) {
@@ -879,9 +890,11 @@ function recolorGasList(gasBlock, grp, pat) {
       var markEl = trs[j].querySelector("td.grp-cell");
       var prodEl = trs[j].querySelector("td.prod-cell");
       var prodV = prodEl ? parseFloat(prodEl.textContent) : NaN;
-      if (markEl && !isNaN(prodV)) parts.push(markEl.textContent.trim() + (prodV / 1.6).toFixed(3));
+      var e2 = (String(trs[j].getAttribute("data-first")) === String(grp.first)) ? cmap[fmtF(parseFloat(f2))] : null;
+      var col2 = e2 ? grpText(e2.col) : (markEl && markEl.firstChild ? markEl.firstChild.style.color : "");
+      if (markEl && !isNaN(prodV)) parts.push('<span style="color:' + col2 + '">' + markEl.textContent.trim() + (prodV / 1.6).toFixed(3) + "</span>");
     }
-    if (parts.length) respEl.textContent = "応答値　" + parts.join("　");
+    if (parts.length) respEl.innerHTML = "応答値　" + parts.join("　");
   }
 }
 
@@ -1024,8 +1037,8 @@ document.getElementById("exportBtn").addEventListener("click", function () {
       html += '<div class="gas-block" data-gi="' + gi + '">';
       var fList = distinctFirsts(rows);
       html += '<div class="gas-head">校正ガス濃度一覧 <span>' + gname + (fList.length ? " ・ 1st = " + fList.join(", ") : "") + '</span><span class="range-note">' + rangeNotesForRows(rows) + "</span></div>";
-      var respTxt = respDiv16Text(rows, cmap);
-      if (respTxt) html += '<div class="resp-note">' + respTxt + "</div>";
+      var respHtml = respDiv16Html(rows, cmap);
+      if (respHtml) html += '<div class="resp-note">' + respHtml + "</div>";
       html += "<div class=\"table-wrap\"><table><tr><th class=\"grp-head\">No</th><th>係数</th><th>1st×1.12〜</th><th>〜1st×1.6</th><th>校正ガス濃度</th><th>校正ガス濃度<br>×係数</th></tr>";
       for (var k = 0; k < rows.length; k++) {
         var r = rows[k];
@@ -1163,8 +1176,8 @@ function saveGasTableImage(gd) {
   for (var ci = 0; ci < cols.length; ci++) colX.push(colX[ci] + Math.round(tableW * cols[ci]));
   colX[cols.length] = pad + tableW;
   var titleH = 40, headH = 38, rowH = 38;
-  var respTxt2 = respDiv16Text(gd.rows, gmap);
-  var respH = respTxt2 ? 30 : 0;
+  var respParts2 = respDiv16Parts(gd.rows, gmap);
+  var respH = respParts2.length ? 30 : 0;
   var tableH = headH + rowH * gd.rows.length;
   var H = pad + titleH + respH + tableH + pad;
   var canvas = document.createElement("canvas");
@@ -1190,10 +1203,18 @@ function saveGasTableImage(gd) {
   ctx.textAlign = "right";
   ctx.fillText(rangeNotesForRows(gd.rows), W - pad, pad + titleH / 2);
   ctx.textAlign = "left";
-  if (respTxt2) {
+  if (respParts2.length) {
     ctx.font = "bold 15px sans-serif";
     ctx.fillStyle = tCol("#34d399", "#059669");
-    ctx.fillText(respTxt2, pad, pad + titleH + respH / 2);
+    var rx = pad;
+    ctx.fillText("応答値　", rx, pad + titleH + respH / 2);
+    rx += ctx.measureText("応答値　").width;
+    for (var rp = 0; rp < respParts2.length; rp++) {
+      var seg = respParts2[rp].mark + respParts2[rp].val;
+      ctx.fillStyle = grpText(respParts2[rp].col);
+      ctx.fillText(seg, rx, pad + titleH + respH / 2);
+      rx += ctx.measureText(seg + "　").width;
+    }
   }
   var y = pad + titleH + respH;
   ctx.fillStyle = tCol("#122544", "#e2e8f0");
